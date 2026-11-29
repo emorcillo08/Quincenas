@@ -1,0 +1,9 @@
+# Netlify publica los archivos tal cual: no hay que compilar nada.
+[build]
+  publish = "."
+
+# El service worker no se guarda en caché, para que cada versión nueva llegue enseguida.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
