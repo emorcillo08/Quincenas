@@ -1,9 +1,23 @@
-# Netlify publica los archivos tal cual: no hay que compilar nada.
+# Publicación de Quincenas en Netlify: archivos tal cual, sin compilar.
 [build]
   publish = "."
 
-# El service worker no se guarda en caché, para que cada versión nueva llegue enseguida.
+# El service worker siempre se revisa, para que las actualizaciones lleguen al abrir la app.
 [[headers]]
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+# Seguridad básica. No se fija Cross-Origin-Opener-Policy porque rompería la ventana de «Continuar con Google».
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

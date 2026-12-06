@@ -1,17 +1,20 @@
 {
+  "id": "./",
   "name": "Quincenas",
   "short_name": "Quincenas",
-  "description": "Lleva lo que cobras y lo que pagas cada quincena, desde qué banco sale cada pago y cuánto te queda en cada uno.",
+  "description": "Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.",
   "lang": "es",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#eef0f5",
   "theme_color": "#1f2d5c",
+  "categories": ["finance", "productivity"],
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
