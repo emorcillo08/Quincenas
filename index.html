@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261206-0154 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261208-2113 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,6 +18,8 @@
 <script src="fb.js"></script>
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
+<meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +54,13 @@ h1,h2,h3,p,ul,ol{margin:0}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:none}
 .brand svg{width:40px;height:40px;flex:none}
 .wm{font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1}
+/* Navidad: solo en diciembre (el script pone la clase .xmas según la fecha). Gorro en el logo y luces bajo la barra. */
+.brand .xm{display:none}
+.xmas .brand svg{overflow:visible}
+.xmas .brand .xm{display:inline}
+.xmas .top::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 1px);height:18px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cpath d='M0 2Q12 7.5 24 2T48 2T72 2T96 2' fill='none' stroke='%231f2d5c' stroke-width='1.6'/%3E%3Cg transform='rotate(-10 12 5)'%3E%3Crect x='10.2' y='4' width='3.6' height='3.2' rx='.8' fill='%231f2d5c'/%3E%3Cellipse cx='12' cy='11.4' rx='3.3' ry='4.6' fill='%23e03a3e'/%3E%3Cellipse cx='10.9' cy='10' rx='.9' ry='1.6' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='rotate(10 36 5)'%3E%3Crect x='34.2' y='4' width='3.6' height='3.2' rx='.8' fill='%231f2d5c'/%3E%3Cellipse cx='36' cy='11.4' rx='3.3' ry='4.6' fill='%23f2b632'/%3E%3Cellipse cx='34.9' cy='10' rx='.9' ry='1.6' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='rotate(-10 60 5)'%3E%3Crect x='58.2' y='4' width='3.6' height='3.2' rx='.8' fill='%231f2d5c'/%3E%3Cellipse cx='60' cy='11.4' rx='3.3' ry='4.6' fill='%2317914f'/%3E%3Cellipse cx='58.9' cy='10' rx='.9' ry='1.6' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='rotate(10 84 5)'%3E%3Crect x='82.2' y='4' width='3.6' height='3.2' rx='.8' fill='%231f2d5c'/%3E%3Cellipse cx='84' cy='11.4' rx='3.3' ry='4.6' fill='%232f8fe0'/%3E%3Cellipse cx='82.9' cy='10' rx='.9' ry='1.6' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0/96px 18px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffd25e' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%23ffd25e' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='11.4' r='8.5' fill='url(%23g)'/%3E%3Ccircle cx='60' cy='11.4' r='8.5' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/96px 18px repeat-x;animation:xmTw 2.4s steps(1) infinite}
+@keyframes xmTw{50%{background-position:0 0,24px 0}}
+@media(prefers-reduced-motion:reduce){.xmas .top::after{animation:none}}
 .tabs{display:flex;gap:2px;margin-left:18px}
 .tabs button{position:relative;display:flex;align-items:center;gap:8px;border:0;background:none;color:rgba(255,255,255,.76);padding:0 14px;min-height:48px;font-weight:500}
 .tabs button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -170,6 +179,8 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .it .nm b{font-weight:500}
 .it .nm small{font-size:13px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it .nm small .w{color:var(--red)}
+.it .nm small.net{color:var(--ink2)}
+.it .nm small.net b{font-weight:600;color:var(--green)}
 .it.done .nm b{color:var(--ink3)}
 .it .amt{min-width:104px;text-align:right;white-space:nowrap;flex:none;font-weight:600}
 .it.done .amt{color:var(--ink3);font-weight:500}
@@ -359,6 +370,17 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--navy
 .ferr{background:var(--redl);color:#a3262b;border-radius:6px;padding:10px 12px;margin:0 0 14px;font-weight:500}
 .hint{font-size:13px;color:var(--blue);margin:0 0 14px;font-weight:500}
 .help{font-size:13px;color:var(--ink3);margin:-6px 0 14px}
+/* descuentos de ley de un salario (en el editor del ingreso fijo) */
+.lawbox{border:1px solid var(--line);border-radius:6px;padding:2px 12px 10px;margin:0 0 12px;background:#fafbfd}
+.lawbox .lh{display:flex;align-items:baseline;gap:8px;padding:10px 0 2px;font-weight:600;color:var(--navy)}
+.lawbox .lh small{font-weight:500;font-size:12px;color:var(--ink3)}
+.lw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line2);color:var(--ink);font-size:14px;cursor:pointer}
+.lawbox .lh+.lw{border-top:0}
+.lw small{display:block;font-size:12px;color:var(--ink3);line-height:1.35}
+.lw b{font-weight:600;white-space:nowrap;color:var(--red)}
+.lw.off b,.lw.off>span{color:var(--ink3)}
+.lwt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:2px solid var(--line);padding-top:9px;margin-top:2px;font-weight:600;color:var(--navy)}
+.lwt b{color:var(--green);font-size:16px;text-align:right}
 details{border:1px solid var(--line);border-radius:6px;padding:0 12px;margin:0 0 14px}
 summary{min-height:46px;display:flex;align-items:center;color:var(--ink2);cursor:pointer;font-weight:500}
 details[open]{padding-bottom:12px}
@@ -395,7 +417,7 @@ textarea.mono{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:220px}
 </head>
 <body>
 <header class="top"><div class="in">
- <a class="brand" href="#inicio" data-a="nav" data-v="inicio" aria-label="Quincenas: inicio"><svg viewBox="28 28 144 144" aria-hidden="true"><rect x="40" y="48" width="120" height="114" rx="20" fill="#fff"/><path d="M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z" fill="#e03a3e"/><g fill="#fff" stroke="#1f2d5c" stroke-width="6"><rect x="69" y="36" width="14" height="24" rx="7"/><rect x="117" y="36" width="14" height="24" rx="7"/></g><g font-family="Poppins,sans-serif" font-size="38" font-weight="700" letter-spacing="-1" text-anchor="middle"><text x="74" y="99" fill="#1f2d5c">15</text><text x="126" y="146" fill="#fff">30</text></g></svg><span class="wm">Quincenas</span></a>
+ <a class="brand" href="#inicio" data-a="nav" data-v="inicio" aria-label="Quincenas: inicio"><svg viewBox="28 28 144 144" aria-hidden="true"><rect x="40" y="48" width="120" height="114" rx="20" fill="#fff"/><path d="M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z" fill="#e03a3e"/><g fill="#fff" stroke="#1f2d5c" stroke-width="6"><rect x="69" y="36" width="14" height="24" rx="7"/><rect x="117" y="36" width="14" height="24" rx="7"/></g><g font-family="Poppins,sans-serif" font-size="38" font-weight="700" letter-spacing="-1" text-anchor="middle"><text x="74" y="99" fill="#1f2d5c">15</text><text x="126" y="146" fill="#fff">30</text></g><g class="xm" transform="translate(66 50) rotate(-14) scale(.9)" stroke-linejoin="round"><g stroke="#fff" stroke-width="16" fill="#fff"><path d="M30-6C30-32 18-54-2-58C-22-61-38-52-44-36C-36-42-28-42-22-36C-26-26-28-14-30-6Z"/><rect x="-38" y="-11" width="76" height="22" rx="11"/><circle cx="-46" cy="-32" r="10"/></g><g stroke="#1f2d5c" stroke-width="6"><path d="M30-6C30-32 18-54-2-58C-22-61-38-52-44-36C-36-42-28-42-22-36C-26-26-28-14-30-6Z" fill="#e03a3e"/><rect x="-38" y="-11" width="76" height="22" rx="11" fill="#fff"/><circle cx="-46" cy="-32" r="10" fill="#fff"/></g></g></svg><span class="wm">Quincenas</span></a>
  <nav class="tabs" aria-label="Secciones">
   <button type="button" data-a="nav" data-v="inicio"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg><span>Inicio</span></button>
   <button type="button" data-a="nav" data-v="quincena"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Quincena</span></button>
@@ -482,6 +504,23 @@ const KINDS = {compra: 'Compra', viaje: 'Viaje', plan: 'Plan', otro: 'Otro'};
 const WARN = [1, 2, 3, 5, 7, 10];
 const EXTRA = ['Vacaciones', 'Horas extra', 'Bono', 'Décimo tercer mes', 'Comisión', 'Reembolso', 'Otro'];
 const SCHED = [['both', 'Cada quincena (15 y 30)'], ['q1', 'Una vez al mes, el 15'], ['q2', 'Una vez al mes, el 30']];
+// Tipos de ingreso fijo. «Salario en Panamá» calcula solo sus descuentos de ley y su décimo; el internacional llega completo.
+const KIND_INC = [['sal', 'Salario en Panamá'], ['int', 'Salario internacional'], ['otro', 'Otro ingreso']];
+/* Descuentos de ley en Panamá (2026), lo que paga el trabajador:
+   - Seguro Social: 9.75% del salario y de los gastos de representación; 7.25% sobre el décimo (Ley 51 de 2005 y Ley 462 de 2025).
+   - Seguro Educativo: 1.25%; no se cobra sobre el décimo.
+   - Renta del salario: tabla del art. 700 del Código Fiscal sobre el salario del año con el décimo (salario × 13): exento hasta $11,000,
+     15% de lo que pasa de $11,000 hasta $50,000 y $5,850 + 25% de lo que pasa de $50,000. El décimo de los gastos de representación suma aquí.
+   - Renta de los gastos de representación, aparte y sin sumarse al salario: 10% hasta $25,000 al año y $2,500 + 15% de lo que pasa.
+   La renta del año se reparte entre los pagos según cuánto pesa cada uno (tasa efectiva), como hace la planilla al dividir entre 13.
+   El décimo se paga en tres partidas (15 de abril, 15 de agosto y 15 de diciembre): cada una, lo ganado en cuatro meses ÷ 12. */
+const LAWR = {css: 0.0975, cssDec: 0.0725, se: 0.0125};
+const isrSal = y => y <= 11000 ? 0 : y <= 50000 ? (y - 11000) * 0.15 : 5850 + (y - 50000) * 0.25;
+const isrGR = y => y <= 25000 ? y * 0.10 : 2500 + (y - 25000) * 0.15;
+const DEC_M = [4, 8, 12];
+const LAWK = {css: 'Seguro Social', se: 'Seguro Educativo', isr: 'Impuesto sobre la renta', isrg: 'Renta de gastos de representación', dcss: 'Seguro Social del décimo', disr: 'Renta del décimo'};
+// Descuentos de ley anotados a mano (para ofrecer terminarlos cuando la app empieza a calcularlos).
+const LAW_RE = /seguro social|seguro educativo|seg\.? ?soc|seg\.? ?educ|\bcss\b|\brenta\b|\bisr\b|i\.s\.r|impuesto sobre la renta/;
 const VIEWS = ['inicio', 'quincena', 'cuentas', 'plan', 'metas', 'historial', 'ajustes'];
 const KIND = {ing: 'Ingreso', pag: 'Pago', tra: 'Transferencia', aju: 'Ajuste'};
 const IC = {
@@ -514,6 +553,8 @@ const amtOrNull = v => v == null || v === '' || !Number.isFinite(Number(v)) ? nu
 const wasDD = x => !!x.ded || x.cat === 'obl' || x.cat === LEY;
 const DD_MAP = [[LEY, /seguro social|seguro educativo|\bcss\b|impuesto|\brenta\b|\bisr\b|sindica|siacap|cesantia/], ['viv', /\bcasa\b|hipotec|alquiler|vivienda|apartamento|\bapto\b/], ['deu', /prestamo|tarjeta|credito|financ|\bvisa\b|mastercard|\bamex\b/], ['aut', /parking|estacionamiento|\bauto\b|carro|vehiculo|gasolina|combustible|transporte|peaje|corredor/], ['seg', /seguro|poliza/], ['sal', /medic|salud|clinica|farmacia|dental|hospital/], ['aho', /ahorro|cooperativa|\bcoop\b|navide/], ['esc', /escuela|colegio|universidad|matricula|busito|escolar/]];
 const ddCat = (name, ids) => { const n = norm(name); for (const [id, re] of DD_MAP) if (re.test(n)) return ids.has(id) ? id : 'otr'; return 'otr'; };
+// Qué descuentos de ley aplican a un salario (todos, salvo que se quiten a mano) y si recibe décimo.
+const normLaw = l => { l = obj(l); return {css: l.css !== false, se: l.se !== false, seGr: l.seGr !== false, isr: l.isr !== false, isrGr: l.isrGr !== false, dec: l.dec !== false}; };
 const normPlan = p => ({id: p.id, name: str(p.name, 'Meta'), kind: KINDS[p.kind] ? p.kind : 'plan', amount: amtOrNull(p.amount), date: okDate(p.date) ? p.date : null, note: str(p.note), done: !!p.done, doneDate: okDate(p.doneDate) ? p.doneDate : null, real: amtOrNull(p.real)});
 function normAcc(a, old) {
   const type = TYPES[a.type] ? a.type : 'corriente', card = type === 'tarjeta', cash = old && type === 'efectivo';
@@ -536,7 +577,9 @@ function normCfg(c) {
     v: CV,
     accounts: arr(c.accounts).filter(a => idOk(a?.id)).map(a => normAcc(a, old)),
     cats,
-    incomes: arr(c.incomes).filter(t => idOk(t?.id)).map(t => ({id: t.id, name: str(t.name), sched: sch(t.sched), a1: r2(t.a1), a2: r2(t.a2 ?? t.a1), acc: idOk(t.acc), from: key(t.from), until: key(t.until)})),
+    // kind: «sal» salario en Panamá (g1/g2 = gastos de representación del 15 y del 30; law = descuentos que aplican; lawFrom = quincena
+    // desde la que se calculan, si el ingreso ya existía), «int» internacional (llega completo) u «otro» (como antes: sin cálculos).
+    incomes: arr(c.incomes).filter(t => idOk(t?.id)).map(t => { const kind = KIND_INC.some(([v]) => v === t.kind) ? t.kind : 'otro', sal = kind === 'sal'; return {id: t.id, name: str(t.name), kind, sched: sch(t.sched), a1: r2(t.a1), a2: r2(t.a2 ?? t.a1), g1: sal ? r2(t.g1) : 0, g2: sal ? r2(t.g2 ?? t.g1) : 0, law: normLaw(t.law), lawFrom: sal ? key(t.lawFrom) : null, acc: idOk(t.acc), from: key(t.from), until: key(t.until)}; }),
     expenses: arr(c.expenses).filter(t => idOk(t?.id)).map(t => {
       const dd = old ? wasDD(t) : !!t.dd;
       return {id: t.id, name: str(t.name, 'Gasto'), cat: old && dd ? ddCat(t.name, ids) : (idOk(t.cat) || 'otr'), dd, sched: sch(t.sched), a1: r2(t.a1), a2: r2(t.a2 ?? t.a1), acc: idOk(t.acc), to: t.ded ? null : idOk(t.to), from: key(t.from), until: key(t.until), note: str(t.note), parts: parts(t.parts), due1: okDay(t.due1), due2: okDay(t.due2)};
@@ -549,11 +592,12 @@ function normCfg(c) {
 function normQ(q, k, cfg = S.cfg) {
   q = obj(q);
   const old = !(Number(q.v) >= CV), ids = new Set((cfg?.cats || DEFAULT_CATS).map(c => c.id));
-  const inc = arr(q.inc).filter(i => idOk(i?.id)).map(i => ({id: i.id, tpl: idOk(i.tpl), name: str(i.name), amount: r2(i.amount), acc: idOk(i.acc), done: !!i.done, date: okDate(i.date) ? i.date : null, ed: !!i.ed, accSet: !!i.accSet, extra: !!i.extra, type: str(i.type), at: Number(i.at) || 0}));
+  // gr: parte del monto que es gastos de representación (salario en Panamá); dec: es una partida del décimo.
+  const inc = arr(q.inc).filter(i => idOk(i?.id)).map(i => ({id: i.id, tpl: idOk(i.tpl), name: str(i.name), amount: r2(i.amount), gr: r2(i.gr), acc: idOk(i.acc), done: !!i.done, date: okDate(i.date) ? i.date : null, ed: !!i.ed, accSet: !!i.accSet, extra: !!i.extra, type: str(i.type), dec: !!i.dec, at: Number(i.at) || 0}));
   const exp = arr(q.exp).filter(e => idOk(e?.id)).map(e => {
     const dd = old ? wasDD(e) : !!e.dd, t = old && dd && e.tpl ? cfg?.expenses.find(x => x.id === e.tpl) : null;
     const cat = old && dd ? (t ? t.cat : ddCat(e.name, ids)) : (idOk(e.cat) || 'otr');
-    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId)};
+    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId), of: idOk(e.of)}; // of: ingreso del que sale este descuento de ley
     if (e.ded && !o.done) { const li = inc.find(i => i.id === e.ded); if (li?.done) { o.done = true; o.date = li.date; o.auto = true; } }
     if (o.done) { o.skip = false; o.mv = null; } // un pago hecho nunca queda como "no se paga" ni "pasado"
     return o;
@@ -576,13 +620,17 @@ const accName = id => aName(accById(id));
 const accSort = (a, b) => norm(a.bank || '~').localeCompare(norm(b.bank || '~')) || TORDER[a.type] - TORDER[b.type] || norm(accShort(a)).localeCompare(norm(accShort(b)));
 const catById = id => S.cfg.cats.find(c => c.id === id);
 const catName = id => catById(id)?.name || 'Otros';
-const incTpl = id => S.cfg.incomes.find(t => t.id === id);
-const expTpl = id => S.cfg.expenses.find(t => t.id === id);
+// Las plantillas calculadas de un salario (descuentos de ley y décimo) tienen id «<ingreso>~<clave>»; no se guardan.
+const isLawId = id => String(id || '').includes('~');
+const incTpl = id => S.cfg.incomes.find(t => t.id === id) || (isLawId(id) ? lawTpls().inc.find(t => t.id === id) : undefined);
+const expTpl = id => S.cfg.expenses.find(t => t.id === id) || (isLawId(id) ? lawTpls().exp.find(t => t.id === id) : undefined);
+const realInc = id => S.cfg.incomes.find(t => t.id === id);
 const liveAccs = () => S.cfg.accounts.filter(a => !a.archived).sort(accSort);
 // Cuentas agrupadas por banco (las que no tienen banco, como el efectivo, van al final).
 function byBank(list) { const m = new Map(); for (const a of list) { const k = a.bank ? norm(a.bank) : '~'; if (!m.has(k)) m.set(k, {bank: a.bank || '', accs: []}); m.get(k).accs.push(a); } return [...m.values()]; }
 const banks = () => { const m = new Map(); for (const a of S.cfg.accounts) if (a.bank && !m.has(norm(a.bank))) m.set(norm(a.bank), a.bank); return [...m.values()].sort((x, y) => norm(x).localeCompare(norm(y))); };
-const incTitle = i => i.name || (accById(i.acc) ? 'Ingreso en ' + accName(i.acc) : 'Ingreso fijo');
+const kindOf = i => i.kind || (i.tpl ? realInc(i.tpl)?.kind : '') || '';
+const incTitle = i => i.name || (kindOf(i) === 'sal' ? 'Salario' : kindOf(i) === 'int' ? 'Salario internacional' : accById(i.acc) ? 'Ingreso en ' + accName(i.acc) : 'Ingreso fijo');
 /* ---------- tarjetas: el saldo es negativo cuando se debe; "no alcanza" = pasarse del límite (sin límite no se evalúa) ---------- */
 const floorOf = a => isCard(a) ? (a.limit ? -a.limit : null) : 0;
 const isLow = (a, v) => { const f = floorOf(a); return f !== null && v < f; };
@@ -593,9 +641,75 @@ const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const balWord = (a, v) => isCard(a) ? (v < 0 ? `Debes ${money(-v)}` : v > 0 ? `${money(v)} a favor` : 'Sin deuda') : money(v);
 
 /* ---------- plantillas (ingresos y gastos fijos) ---------- */
-const tplOn = (t, k) => !((t.sched === 'q1' && qp(k).h !== 1) || (t.sched === 'q2' && qp(k).h !== 2) || (t.from && k < t.from) || (t.until && k > t.until));
+const tplOn = (t, k) => !((t.sched === 'q1' && qp(k).h !== 1) || (t.sched === 'q2' && qp(k).h !== 2) || (t.months && !t.months.includes(qp(k).m)) || (t.from && k < t.from) || (t.until && k > t.until));
 const tAmt = (t, k) => qp(k).h === 1 ? t.a1 : t.a2;
-const incFrom = (t, k) => ({id: 'i_' + t.id, tpl: t.id, name: t.name, amount: tAmt(t, k), acc: t.acc, done: false, date: null, ed: false, accSet: false, extra: false, type: '', at: 0});
+const gAmt = (t, k) => t.kind === 'sal' ? (qp(k).h === 1 ? t.g1 : t.g2) || 0 : 0; // gastos de representación de ese pago
+// El monto de un ingreso es el bruto: salario + gastos de representación (gr guarda esa parte, para calcular los descuentos).
+const incFrom = (t, k) => ({id: 'i_' + t.id, tpl: t.id, name: t.name, amount: r2(tAmt(t, k) + gAmt(t, k)), gr: gAmt(t, k), acc: t.acc, done: false, date: null, ed: false, accSet: false, extra: false, type: '', dec: !!t.months, at: 0});
+
+/* ---------- descuentos de ley y décimo de cada «Salario en Panamá» ---------- */
+const lawMonth = (t, a, b) => t.sched === 'both' ? r2(a + b) : t.sched === 'q1' ? a : b;
+// Lo del año: salario y gastos de representación del mes, partida del décimo y la tasa efectiva de renta de cada tabla.
+function lawRates(t) {
+  const sm = lawMonth(t, t.a1, t.a2), gm = lawMonth(t, t.g1, t.g2), dec = t.law.dec ? r2((sm + gm) / 3) : 0;
+  const base = r2(12 * sm + 3 * dec), gy = r2(12 * gm);
+  return {sm, gm, dec, base, gy, isrY: r2(isrSal(base)), isrGY: r2(isrGR(gy)), rS: base > 0 ? isrSal(base) / base : 0, rG: gy > 0 ? isrGR(gy) / gy : 0};
+}
+// Un descuento sobre un pago: s = salario (en el décimo, la partida) y g = gastos de representación.
+function lawCalc(t, R, k, s, g) {
+  const L = t.law;
+  if (k === 'css') return L.css ? r2((s + g) * LAWR.css) : 0;
+  if (k === 'se') return L.se ? r2(r2(s * LAWR.se) + (L.seGr ? r2(g * LAWR.se) : 0)) : 0; // salario y gastos de representación, cada uno redondeado
+  if (k === 'isr') return L.isr ? r2(s * R.rS) : 0;
+  if (k === 'isrg') return L.isrGr ? r2(g * R.rG) : 0;
+  if (k === 'dcss') return L.css ? r2(s * LAWR.cssDec) : 0;
+  if (k === 'disr') return L.isr ? r2(s * R.rS) : 0;
+  return 0;
+}
+// Plantillas calculadas: un gasto fijo «descuento directo» por cada descuento de ley y, si recibe décimo, un ingreso el 15 de abril,
+// agosto y diciembre con sus dos descuentos. No se guardan: salen del ingreso fijo y cambian con él.
+function lawTpls() {
+  const inc = [], exp = [], sal = S.cfg.incomes.filter(t => t.kind === 'sal'), cat = catById(LEY) ? LEY : 'otr';
+  for (const t of sal) {
+    const R = lawRates(t), from = t.lawFrom && (!t.from || t.lawFrom > t.from) ? t.lawFrom : t.from, sfx = sal.length > 1 ? ' · ' + (t.name || accName(t.acc)) : '';
+    const base = {cat, dd: true, acc: t.acc, to: null, from, until: t.until, note: '', parts: [], due1: null, due2: null};
+    for (const k of ['css', 'se', 'isr', 'isrg']) {
+      const a1 = lawCalc(t, R, k, t.a1, t.g1), a2 = lawCalc(t, R, k, t.a2, t.g2);
+      if (a1 || a2) exp.push({...base, id: `${t.id}~${k}`, name: LAWK[k] + sfx, sched: t.sched, a1, a2, law: {inc: t.id, k, of: 'i_' + t.id}});
+    }
+    if (R.dec > 0) {
+      const id = t.id + '~dec';
+      inc.push({id, name: 'Décimo tercer mes' + (t.name ? ' · ' + t.name : ''), kind: 'dec', sched: 'q1', months: DEC_M, a1: R.dec, a2: R.dec, g1: 0, g2: 0, acc: t.acc, from, until: t.until, law: {inc: t.id, k: 'dec'}});
+      for (const k of ['dcss', 'disr']) { const a = lawCalc(t, R, k, R.dec, 0); if (a) exp.push({...base, id: `${t.id}~${k}`, name: LAWK[k] + sfx, sched: 'q1', months: DEC_M, a1: a, a2: a, law: {inc: t.id, k, of: 'i_' + id}}); }
+    }
+  }
+  return {inc, exp};
+}
+const allInc = () => [...S.cfg.incomes, ...lawTpls().inc];
+const allExp = () => [...S.cfg.expenses, ...lawTpls().exp];
+// Monto de un descuento de ley según lo que dice su ingreso en esa quincena (si se cambió el salario o el décimo, se recalcula).
+function lawAmt(d, par) {
+  const t = realInc(d.law.inc); if (!t || !par) return d.a1;
+  const g = d.law.k[0] === 'd' ? 0 : r2(par.gr || 0);
+  return lawCalc(t, lawRates(t), d.law.k, r2(par.amount - g), g);
+}
+function lawRecalc(q, inc) { for (const e of q.exp) if (e.of === inc.id && !e.ed) { const d = expTpl(e.tpl); if (d?.law) e.amount = lawAmt(d, inc); } }
+const lawOfInc = (q, i) => q.exp.filter(e => e.of === i.id && !e.skip); // descuentos de ley de un ingreso en esa quincena
+const netOf = (q, i) => r2(i.amount - sum(lawOfInc(q, i), e => e.amount));
+const partida = m => m === 4 ? '1.ª partida' : m === 8 ? '2.ª partida' : '3.ª partida';
+const pctTxt = n => (Math.round(n * 10000) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}) + '%';
+// De dónde sale un descuento de ley (se muestra al abrirlo en la quincena).
+function lawWhy(d, par) {
+  const t = realInc(d.law.inc); if (!t || !par) return 'calculado de tu salario';
+  const R = lawRates(t), k = d.law.k, g = k[0] === 'd' ? 0 : r2(par.gr || 0), s = r2(par.amount - g);
+  if (k === 'css') return `9.75% de ${money(s + g)}${g ? ' (salario y gastos de representación)' : ' de salario'}`;
+  if (k === 'se') return `1.25% de ${money(s + (t.law.seGr ? g : 0))}`;
+  if (k === 'isr') return `${pctTxt(R.rS)} de ${money(s)}: la renta del año (${money(R.isrY)}) repartida entre tus pagos`;
+  if (k === 'isrg') return `${pctTxt(R.rG)} de ${money(g)} de gastos de representación`;
+  if (k === 'dcss') return `7.25% de la partida de ${money(s)}`;
+  if (k === 'disr') return `${pctTxt(R.rS)} de la partida de ${money(s)}`;
+  return 'calculado de tu salario';
+}
 // Fecha límite: el día del gasto fijo (o el día de pago de la tarjeta a la que abona), la primera vez que llega desde el día de pago de la quincena.
 const cardDue = id => { const a = accById(id); return isCard(a) ? a.dueDay : null; };
 const tplDueDay = (t, h) => (h === 1 ? t.due1 : t.due2) || cardDue(t.to);
@@ -605,8 +719,12 @@ function nextDay(day, from) {
   return null;
 }
 const dueFor = (t, k) => { const d = tplDueDay(t, qp(k).h); return d ? nextDay(d, qDate(k)) : null; };
-const expFrom = (t, k) => ({id: 'e_' + t.id, tpl: t.id, name: t.name, cat: t.cat, dd: t.dd, amount: tAmt(t, k), acc: t.acc, to: t.to, done: false, date: null, due: dueFor(t, k), dueSet: false, note: t.note, parts: clone(t.parts), ed: false, accSet: false, auto: false, at: 0, skip: false, why: ''});
-const buildQ = k => ({v: CV, key: k, src: '', inc: S.cfg.incomes.filter(t => tplOn(t, k)).map(t => incFrom(t, k)), exp: S.cfg.expenses.filter(t => tplOn(t, k)).map(t => expFrom(t, k)), mov: [], removed: [], virtual: true});
+const expFrom = (t, k) => ({id: 'e_' + t.id, tpl: t.id, name: t.name, cat: t.cat, dd: t.dd, amount: tAmt(t, k), acc: t.acc, to: t.to, done: false, date: null, due: dueFor(t, k), dueSet: false, note: t.note, parts: clone(t.parts), ed: false, accSet: false, auto: false, at: 0, skip: false, why: '', of: t.law?.of || null});
+// Un descuento de ley solo está si está su ingreso (el salario o la partida del décimo).
+const buildQ = k => {
+  const inc = allInc().filter(t => tplOn(t, k)).map(t => incFrom(t, k));
+  return {v: CV, key: k, src: '', inc, exp: allExp().filter(t => tplOn(t, k) && (!t.law?.of || inc.some(i => i.id === t.law.of))).map(t => expFrom(t, k)), mov: [], removed: [], virtual: true};
+};
 const getQ = k => S.qs[k] || (S.vc[k] ??= buildQ(k));
 function ensureQ(k) { if (!S.qs[k]) { const q = buildQ(k); delete q.virtual; S.qs[k] = q; } delete S.vc[k]; return S.qs[k]; }
 const schedText = t => (t.sched === 'both' ? 'Cada quincena' : t.sched === 'q1' ? 'Cada mes, el 15' : 'Cada mes, el 30') + (t.from ? ' · desde ' + qLabelY(t.from) : '') + (t.until ? ' · hasta ' + qLabelY(t.until) : '');
@@ -616,11 +734,12 @@ const ended = t => t.until && t.until < curQ();
 // Lleva los cambios de las plantillas a la quincena actual y a las futuras ya abiertas (pendientes y no personalizadas).
 function syncTemplates() {
   const cur = curQ(); S.vc = {};
+  const incs = allInc(), exps = allExp();
   for (const k of Object.keys(S.qs)) {
     if (k < cur || S.qs[k].src === 'excel') continue;
     const q = S.qs[k], before = JSON.stringify(q);
-    syncList(q, k, 'inc', S.cfg.incomes, incFrom, 'i_');
-    syncList(q, k, 'exp', S.cfg.expenses, expFrom, 'e_');
+    syncList(q, k, 'inc', incs, incFrom, 'i_'); // primero los ingresos: los descuentos de ley se calculan sobre ellos
+    syncList(q, k, 'exp', exps, expFrom, 'e_');
     if (JSON.stringify(q) !== before) persistQ(k);
   }
 }
@@ -628,16 +747,25 @@ function syncList(q, k, key, tpls, make, pre) {
   const out = [];
   for (const it of q[key]) {
     if (!it.tpl || it.done) { out.push(it); continue; }
-    const t = tpls.find(x => x.id === it.tpl);
-    if (!t || !tplOn(t, k)) { if (it.ed) out.push(it); continue; }
+    const t = tpls.find(x => x.id === it.tpl), par = t?.law?.of ? incOf(q, t.law.of) : null;
+    // Sin su plantilla (o sin su ingreso, si es un descuento de ley) se quita; lo editado a mano se queda, salvo lo calculado.
+    if (!t || !tplOn(t, k) || (t.law?.of && !par)) { if (it.ed && !isLawId(it.tpl)) out.push(it); continue; }
     const f = make(t, k);
+    if (par) f.amount = lawAmt(t, par);
     it.name = f.name;
-    if (key === 'exp') { it.cat = f.cat; it.dd = f.dd; if (!it.dueSet) it.due = f.due; }
+    if (key === 'exp') { it.cat = f.cat; it.dd = f.dd; it.of = f.of; if (!it.dueSet) it.due = f.due; } else it.dec = f.dec;
     if (!it.accSet) { it.acc = f.acc; if (key === 'exp') it.to = f.to; }
-    if (!it.ed) { it.amount = f.amount; if (key === 'exp') { it.note = f.note; it.parts = f.parts; } }
+    if (!it.ed) { it.amount = f.amount; if (key === 'exp') { it.note = f.note; it.parts = f.parts; } else it.gr = f.gr; }
     out.push(it);
   }
-  for (const t of tpls) if (tplOn(t, k) && !out.some(x => x.tpl === t.id) && !q.removed.includes(pre + t.id)) out.push(make(t, k));
+  for (const t of tpls) {
+    if (!tplOn(t, k) || out.some(x => x.tpl === t.id) || q.removed.includes(pre + t.id)) continue;
+    if (t.months && out.some(i => i.extra && i.type === 'Décimo tercer mes')) continue; // el décimo ya está anotado a mano en esa quincena
+    const par = t.law?.of ? incOf(q, t.law.of) : null;
+    if (t.law?.of && !par) continue;
+    const f = make(t, k); if (par) f.amount = lawAmt(t, par);
+    out.push(f);
+  }
   q[key] = out;
 }
 
@@ -709,19 +837,22 @@ function ledger() {
 }
 function cuota(e, k) {
   const t = e.tpl && expTpl(e.tpl);
-  if (!t || !t.from || !t.until) return '';
+  if (!t || t.law || !t.from || !t.until) return '';
   const all = qRange(t.from, t.until).filter(x => tplOn(t, x)), i = all.indexOf(k);
   return i >= 0 && all.length > 1 ? `cuota ${i + 1} de ${all.length}` : '';
 }
 // Descuentos directos (cualquier pago marcado así): se aplican solos al recibir un ingreso fijo en la misma cuenta
 // (y se revierten si se desmarca). Los ingresos extra (bonos, vacaciones…) no los aplican.
+// Los descuentos de ley de un salario van con su propio ingreso: los del salario al recibir el salario y los del décimo al
+// recibir el décimo (que no aplica los demás descuentos directos de la cuenta).
 function applyDD(q, inc, on, date) {
   let n = 0, tot = 0;
   if (inc.extra || !accById(inc.acc)) return {n, tot};
   for (const e of q.exp) {
-    if (!e.dd || e.acc !== inc.acc || e.skip) continue;
-    if (on && !e.done) { e.done = true; e.date = date; e.auto = true; e.at = stamp(); n++; tot = r2(tot + e.amount); }
-    else if (!on && e.done && e.auto && !q.inc.some(x => x !== inc && x.done && !x.extra && x.acc === inc.acc)) { e.done = false; e.date = null; e.auto = false; e.at = 0; n++; tot = r2(tot + e.amount); }
+    if (!e.dd || e.skip) continue;
+    if (e.of ? e.of !== inc.id : (inc.dec || e.acc !== inc.acc)) continue;
+    if (on && !e.done) { if (e.of && !accById(e.acc)) e.acc = inc.acc; e.done = true; e.date = date; e.auto = true; e.at = stamp(); n++; tot = r2(tot + e.amount); }
+    else if (!on && e.done && e.auto && (e.of || !q.inc.some(x => x !== inc && x.done && !x.extra && !x.dec && x.acc === inc.acc))) { e.done = false; e.date = null; e.auto = false; e.at = 0; n++; tot = r2(tot + e.amount); }
   }
   return {n, tot};
 }
@@ -954,6 +1085,8 @@ function bankValue(f, name, p) {
 const tabOf = v => v === 'historial' ? 'cuentas' : v;
 function render() {
   S.vc = {}; S.renderedAt = Date.now();
+  const xmas = new Date().getMonth() === 11; // diciembre: gorro navideño en el logo y luces bajo la barra
+  document.documentElement.classList.toggle('xmas', xmas); $('.brand').title = xmas ? '¡Feliz Navidad!' : '';
   $$('.tabs [data-v]').forEach(b => b.dataset.v === tabOf(S.view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('[data-a=install]').hidden = !S.canInstall;
   setSync();
@@ -979,7 +1112,7 @@ function viewWelcome() {
     <div class="whead"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="45" fill="#1f2d5c"/><rect x="40" y="48" width="120" height="114" rx="20" fill="#fff"/><path d="M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z" fill="#e03a3e"/><g fill="#fff" stroke="#1f2d5c" stroke-width="6"><rect x="69" y="36" width="14" height="24" rx="7"/><rect x="117" y="36" width="14" height="24" rx="7"/></g><g font-family="Poppins,sans-serif" font-size="38" font-weight="700" letter-spacing="-1" text-anchor="middle"><text x="74" y="99" fill="#1f2d5c">15</text><text x="126" y="146" fill="#fff">30</text></g></svg><h1 class="title">Quincenas</h1></div>
     <p class="lead">Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.</p>
     ${S.mode === 'memory' ? `<p class="warnline">${esc(NOSAVE.long)}</p>` : ''}
-    <ol><li>Agrega tus cuentas y tarjetas, y el saldo que tienen hoy.</li><li>Indica en qué cuenta recibes tu quincena y cuánto.</li><li>Agrega tus gastos fijos: marca los que son descuento directo y ponles fecha límite si la tienen.</li></ol>
+    <ol><li>Agrega tus cuentas y tarjetas, y el saldo que tienen hoy.</li><li>Indica en qué cuenta recibes tu quincena y cuánto: si es un salario en Panamá, calculo tus descuentos de ley y tu décimo.</li><li>Agrega tus gastos fijos: marca los que son descuento directo y ponles fecha límite si la tienen.</li></ol>
     <button type="button" class="cta" data-a="start" style="margin:0">Empezar</button>
     <p style="margin-top:14px;text-align:center"><button type="button" class="lnk" data-a="import">¿Ya tienes un respaldo de Quincenas? Impórtalo</button></p></div></div>`;
 }
@@ -1086,8 +1219,12 @@ function bankTable(k) {
 const accChip = (acc, done, pre = '') => accById(acc) ? `<span class="chip">${esc(pre + accName(acc))}</span>` : done ? '<span class="chip auto">—</span>' : '<span class="chip w">Sin cuenta</span>';
 const accMeta = (acc, pending, more, pre = '') => !accById(acc) && !pending ? '' : `<span class="mob${accById(acc) ? '' : ' w'}">${accById(acc) ? esc(pre + accName(acc)) : 'Sin cuenta'}${more ? ' · ' : ''}</span>`;
 function incRow(q, i) {
-  const meta = [i.extra ? esc(i.type || 'Extra') : 'Fijo', i.done ? 'recibido ' + esc(fdate(i.date)) : ''].filter(Boolean);
-  return `<li class="it${i.done ? ' done' : ''}"><button type="button" class="chk inc${i.done ? ' on' : ''}" data-a="inc-tog" data-id="${esc(i.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Marcar como no recibido' : 'Marcar como recibido'}: ${esc(incTitle(i))}"><i></i></button><button type="button" class="nm" data-a="inc-edit" data-id="${esc(i.id)}"><b>${esc(incTitle(i))}</b><small>${accMeta(i.acc, !i.done, meta.length)}${meta.join(' · ')}</small></button>${accChip(i.acc, i.done)}<span class="amt num bl">${money(i.amount)}</span></li>`;
+  const kd = kindOf(i), law = lawOfInc(q, i).length;
+  const what = i.extra ? esc(i.type || 'Extra') : i.dec ? `Décimo, ${partida(qp(q.key).m)}` : kd === 'sal' ? 'Salario' : kd === 'int' ? 'Internacional · llega completo' : 'Fijo';
+  const meta = [what, i.done ? 'recibido ' + esc(fdate(i.date)) : ''].filter(Boolean);
+  // Con descuentos de ley, una segunda línea dice lo que llega a la cuenta (y cuánto es gastos de representación).
+  const net = law || i.gr > 0 ? `<small class="net">${law ? `te llega <b class="num">${money(netOf(q, i))}</b>` : ''}${law && i.gr > 0 ? ' · ' : ''}${i.gr > 0 ? 'gastos de rep. ' + money(i.gr) : ''}</small>` : '';
+  return `<li class="it${i.done ? ' done' : ''}"><button type="button" class="chk inc${i.done ? ' on' : ''}" data-a="inc-tog" data-id="${esc(i.id)}" aria-pressed="${i.done}" aria-label="${i.done ? 'Marcar como no recibido' : 'Marcar como recibido'}: ${esc(incTitle(i))}"><i></i></button><button type="button" class="nm" data-a="inc-edit" data-id="${esc(i.id)}"><b>${esc(incTitle(i))}</b><small>${accMeta(i.acc, !i.done, meta.length)}${meta.join(' · ')}</small>${net}</button>${accChip(i.acc, i.done)}<span class="amt num bl">${money(i.amount)}</span></li>`;
 }
 function expenseSection(q, k) {
   const f = S.filter, g = S.group;
@@ -1326,15 +1463,26 @@ function viewAjustes() {
   const c = S.cfg, b = balances();
   const accRow = a => `<li class="it sub${a.archived ? ' off' : ''}"><button type="button" class="nm" data-a="acc-edit" data-id="${esc(a.id)}"><b>${esc(accShort(a))}</b><small>${accInfo(a)}</small></button><span class="amt num">${a.open === null ? '—' : esc(isCard(a) ? balWord(a, b[a.id]) : money(b[a.id]))}</span></li>`;
   const accRows = byBank(c.accounts.slice().sort(accSort)).map(g => `<li class="bkg"><b>${esc(g.bank || 'Otras cuentas')}</b>${g.bank ? `<button type="button" class="icbtn" data-a="acc-new" data-bank="${esc(g.bank)}" aria-label="Agregar cuenta o tarjeta en ${esc(g.bank)}">${IC.plus}</button>` : ''}</li>${g.accs.map(accRow).join('')}`).join('');
-  const incRows = c.incomes.map(t => `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-inc" data-id="${esc(t.id)}"><b>${accById(t.acc) ? esc(accName(t.acc)) : '<span class="r">Elige la cuenta</span>'}</b><small>${t.name ? esc(t.name) + ' · ' : ''}${esc(schedText(t))}</small></button><span class="amt num bl">${tplAmtText(t)}</span></li>`).join('');
-  const tplRow = (t, showCat) => `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-exp" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : t.dd ? '<span class="tag">Desc. directo</span> · ' : ''}${esc(schedText(t))}${ended(t) ? ' · terminado' : ''}${esc(tplDueTxt(t))} · ${accById(t.acc) ? (t.dd ? 'de ' : 'desde ') + esc(accName(t.acc)) : '<span class="w">sin cuenta</span>'}${t.to ? (isCard(accById(t.to)) ? ' · abono a ' : ' · hacia ') + esc(accName(t.to)) : ''}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
+  const incRows = c.incomes.map(t => {
+    const sal = t.kind === 'sal';
+    let extra = t.kind === 'int' ? '<small>Salario internacional · llega completo</small>' : '';
+    if (sal) { // lo que llega por quincena (o al mes) y si incluye gastos de representación
+      const R = lawRates(t), h = t.sched === 'q2' ? 2 : 1, s1 = h === 1 ? t.a1 : t.a2, g1 = h === 1 ? t.g1 : t.g2;
+      const net = r2(s1 + g1 - ['css', 'se', 'isr', 'isrg'].reduce((x, k) => x + lawCalc(t, R, k, s1, g1), 0));
+      extra = `<small>te llega ${money(net)} · salario en Panamá${g1 ? `, con ${money(g1)} de gastos de rep.` : ''}${R.dec ? ' y décimo' : ''}</small>`;
+    }
+    return `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-inc" data-id="${esc(t.id)}"><b>${accById(t.acc) ? esc(accName(t.acc)) : '<span class="r">Elige la cuenta</span>'}</b><small>${t.name ? esc(t.name) + ' · ' : ''}${esc(schedText(t))}</small>${extra}</button><span class="amt num bl">${tplAmtText(sal ? {...t, a1: r2(t.a1 + t.g1), a2: r2(t.a2 + t.g2)} : t)}</span></li>`;
+  }).join('');
+  const lawRow = (t, showCat) => `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-inc" data-id="${esc(t.law.inc)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : '<span class="tag">Desc. directo</span> · '}<span class="tag">Calculado</span> · ${esc(schedText(t))} · de ${esc(incTitle(realInc(t.law.inc) || {}))}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
+  const tplRow = (t, showCat) => t.law ? lawRow(t, showCat) : `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-exp" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : t.dd ? '<span class="tag">Desc. directo</span> · ' : ''}${esc(schedText(t))}${ended(t) ? ' · terminado' : ''}${esc(tplDueTxt(t))} · ${accById(t.acc) ? (t.dd ? 'de ' : 'desde ') + esc(accName(t.acc)) : '<span class="w">sin cuenta</span>'}${t.to ? (isCard(accById(t.to)) ? ' · abono a ' : ' · hacia ') + esc(accName(t.to)) : ''}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
   const totHtml = (tt, n) => `<span class="gtot"><span class="num${tt.mes ? '' : ' z'}">${money(tt.mes)}</span><small>al mes</small></span>${n ? `<small class="gsplit">el 15: ${money(tt.q1)} · el 30: ${money(tt.q2)}</small>` : ''}`;
   // Descuentos directos: agrupados aquí aunque cada uno pertenece a su categoría (en la quincena se ven en su categoría).
-  const dds = c.expenses.filter(t => t.dd);
+  const lawE = lawTpls().exp.filter(t => !t.months), fixed = [...c.expenses, ...lawE];
+  const dds = fixed.filter(t => t.dd);
   const ddCard = `<div class="card grp"><div class="ghx"><div class="ght"><b>Descuentos directos</b><small>${dds.length ? plural(dds.length, 'descuento', 'descuentos') + ' de varias categorías' : 'Ninguno todavía'}</small></div>${totHtml(catTot(dds), dds.length)}<button type="button" class="icbtn" data-a="tpl-exp-dd" aria-label="Agregar descuento directo">${IC.plus}</button></div><p class="ddnote"${dds.length ? '' : ' style="padding-bottom:4px"'}>Resumen de lo que te descuentan de la quincena; cada uno aparece también en su categoría. Se aplica solo al marcar recibida tu quincena en esa cuenta.</p>${dds.length ? `<ul class="list">${dds.map(t => tplRow(t, true)).join('')}</ul>` : `<button type="button" class="addrow" data-a="tpl-exp-dd">${IC.plus}Agregar descuento directo</button>`}</div>`;
-  const expCards = c.cats.map(cat => { const items = c.expenses.filter(t => t.cat === cat.id), ndd = items.filter(t => t.dd).length; return `<div class="card grp"><div class="ghx"><div class="ght"><b>${esc(cat.name)}</b><small>${items.length ? plural(items.length, 'gasto', 'gastos') : 'Sin gastos'}${ndd ? ` · ${ndd === items.length ? (ndd === 1 ? 'es descuento directo' : 'todos son descuentos directos') : ndd === 1 ? '1 es descuento directo' : ndd + ' son descuentos directos'}` : ''}</small></div>${totHtml(catTot(items), items.length)}<button type="button" class="icbtn" data-a="cat-edit" data-id="${esc(cat.id)}" aria-label="Editar categoría ${esc(cat.name)}">${IC.edit}</button><button type="button" class="icbtn" data-a="tpl-exp-in" data-cat="${esc(cat.id)}" aria-label="Agregar gasto fijo en ${esc(cat.name)}">${IC.plus}</button></div>${items.length ? `<ul class="list">${items.map(t => tplRow(t, false)).join('')}</ul>` : ''}</div>`; }).join('');
+  const expCards = c.cats.map(cat => { const items = fixed.filter(t => t.cat === cat.id), ndd = items.filter(t => t.dd).length; return `<div class="card grp"><div class="ghx"><div class="ght"><b>${esc(cat.name)}</b><small>${items.length ? plural(items.length, 'gasto', 'gastos') : 'Sin gastos'}${ndd ? ` · ${ndd === items.length ? (ndd === 1 ? 'es descuento directo' : 'todos son descuentos directos') : ndd === 1 ? '1 es descuento directo' : ndd + ' son descuentos directos'}` : ''}</small></div>${totHtml(catTot(items), items.length)}<button type="button" class="icbtn" data-a="cat-edit" data-id="${esc(cat.id)}" aria-label="Editar categoría ${esc(cat.name)}">${IC.edit}</button><button type="button" class="icbtn" data-a="tpl-exp-in" data-cat="${esc(cat.id)}" aria-label="Agregar gasto fijo en ${esc(cat.name)}">${IC.plus}</button></div>${items.length ? `<ul class="list">${items.map(t => tplRow(t, false)).join('')}</ul>` : ''}</div>`; }).join('');
   const bancos = `<section class="blk">${lbl('Bancos y cuentas', '<button type="button" class="more" data-a="acc-new">+ Nueva cuenta</button>')}<p class="note" style="margin:-4px 0 10px">Todas tus cuentas de ahorros, corrientes y tarjetas de crédito, agrupadas por banco. Toca una para cambiarla, ponerle su saldo inicial o archivarla.</p><div class="card"><ul class="list">${accRows || '<li class="empty">Aún no tienes cuentas.</li>'}</ul><button type="button" class="addrow" data-a="acc-new">${IC.plus}Agregar cuenta o tarjeta</button></div></section>`;
-  const ingresos = `<section class="blk">${lbl('Ingresos fijos', '<button type="button" class="more" data-a="tpl-inc">+ Agregar</button>')}<p class="note" style="margin:-4px 0 10px">Las cuentas donde recibes tu dinero cada quincena y cuánto.</p><div class="card"><ul class="list">${incRows || '<li class="empty">Aún no tienes ingresos fijos.</li>'}</ul><button type="button" class="addrow" data-a="tpl-inc">${IC.plus}Agregar ingreso fijo</button></div></section>`;
+  const ingresos = `<section class="blk">${lbl('Ingresos fijos', '<button type="button" class="more" data-a="tpl-inc">+ Agregar</button>')}<p class="note" style="margin:-4px 0 10px">Las cuentas donde recibes tu dinero cada quincena y cuánto. En un salario en Panamá calculo el Seguro Social, el Seguro Educativo, la renta y el décimo; el internacional llega completo.</p><div class="card"><ul class="list">${incRows || '<li class="empty">Aún no tienes ingresos fijos.</li>'}</ul><button type="button" class="addrow" data-a="tpl-inc">${IC.plus}Agregar ingreso fijo</button></div></section>`;
   const avisos = `<section class="blk" id="avisos">${lbl('Avisos de pago')}<div class="card pad">
     <label class="f" style="margin-bottom:8px">Avisarme antes de la fecha límite<select id="warnSel" data-ch="warn">${opts(WARN.map(d => [d, plural(d, 'día', 'días') + ' antes']), c.ui.warn)}</select></label>
     <p class="note">Ponle fecha límite a tus gastos fijos, o el día de pago a tus tarjetas, y te aviso en la campana y en Inicio.</p>
@@ -1342,7 +1490,7 @@ function viewAjustes() {
     <div class="acts"><button type="button" class="btn" data-a="ics">${IC.cal}Agregar al calendario (.ics)</button></div>
     <p class="note" style="margin-top:8px">Descarga tus fechas límite como recordatorios que se repiten cada mes, con aviso ${plural(c.ui.warn, 'día', 'días')} antes y el mismo día. Ábrelo en tu teléfono o computadora: tu calendario te avisa aunque no abras Quincenas. Si cambias una fecha, vuelve a descargarlo.</p>
   </div></section>`;
-  const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen.</p>${ddCard}${expCards}</section>`;
+  const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen. Los marcados «Calculado» salen de tu salario: se cambian en su ingreso fijo.</p>${ddCard}${expCards}</section>`;
   const datos = `<section class="blk">${lbl('Datos y respaldo')}<div class="card pad"><p class="eq" style="max-width:62ch">Tus datos se guardan en tu espacio privado de esta app: aunque compartas el enlace, nadie más los ve. Descarga un respaldo de vez en cuando.</p><div class="acts"><button type="button" class="btn" data-a="export">${IC.save}Respaldo (.json)</button><button type="button" class="btn" data-a="import">Importar respaldo</button><button type="button" class="btn" data-a="csv">Movimientos (.csv)</button>${S.canInstall ? '<button type="button" class="btn pri" data-a="install">Instalar como app</button>' : ''}</div>${W.QHost?.ios && !W.QHost.standalone ? '<p class="eq" style="margin-top:12px">Para tenerla como app en tu iPhone: toca el botón Compartir de Safari y elige «Agregar a inicio».</p>' : ''}${W.QAccount ? `<p class="eq acct" style="margin-top:12px">Sesión iniciada como <b>${esc(W.QAccount.email || W.QAccount.name || 'tu cuenta')}</b> · <button type="button" class="lnk" data-a="signout">Cerrar sesión</button></p>` : ''}</div></section>`;
   return `<div class="cols"><div>${bancos}${ingresos}${avisos}</div><div>${gastos}</div></div>${datos}`;
 }
@@ -1374,7 +1522,7 @@ function payDialog(k, id, kind) {
     <label class="f">${kind === 'exp' ? (isDD ? 'Se descuenta de' : 'Se paga desde') : 'Llega a la cuenta'}<select name="acc">${opts([['', 'Elige una cuenta'], ...accList(it.acc)], it.acc)}</select></label>
     ${kind === 'exp' ? '<p class="hint bkh" data-bkhint hidden></p>' : ''}
     ${kind === 'exp' && it.to ? `<p class="hint">${isCard(accById(it.to)) ? 'Es un abono a' : 'El dinero pasa a'} ${esc(accName(it.to))}.</p>` : ''}
-    ${it.tpl ? `<label class="cb"><input type="checkbox" name="rem" checked> Usar siempre esta cuenta para «${esc(name)}»</label>` : ''}</form>`,
+    ${it.tpl && !isLawId(it.tpl) ? `<label class="cb"><input type="checkbox" name="rem" checked> Usar siempre esta cuenta para «${esc(name)}»</label>` : ''}</form>`,
     `<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">${kind === 'exp' ? (isDD ? 'Marcar aplicado' : 'Marcar pagado') : 'Marcar recibido'}</button>`, p => {
       if (kind === 'exp') { // cuánto queda hoy en la cuenta elegida después de este pago
         const f0 = $('#sf', p), bal = balances();
@@ -1406,7 +1554,7 @@ function bankPick(k, id) {
   const e = getQ(k).exp.find(x => x.id === id); if (!e) return;
   if (e.done || e.skip) return expEditor(k, id);
   if (!liveAccs().length) { toast('Primero agrega una cuenta.'); return accEditor(null); }
-  const isDD = e.dd, t = e.tpl ? expTpl(e.tpl) : null, kk = planKey(k), pj = projectTo(kk);
+  const isDD = e.dd, t = e.tpl && !isLawId(e.tpl) ? expTpl(e.tpl) : null, kk = planKey(k), pj = projectTo(kk); // los de ley van con la cuenta de su salario
   const rows = liveAccs().filter(a => a.id !== e.to).map(a => {
     if (a.open === null) return {a, txt: `Sin ${isCard(a) ? 'deuda' : 'saldo'} registrado: no puedo saber si alcanza`, low: false};
     const w = r2((pj[a.id]?.end || 0) + (e.acc === a.id ? e.amount : 0) - e.amount), low = isLow(a, w);
@@ -1446,6 +1594,8 @@ function expEditor(k, id, preset = {}) {
   if (e0?.mv) return movedSheet(k, id);
   const e = e0 ? clone(e0) : {id: null, tpl: null, name: '', cat: preset.cat || 'otr', dd: !!preset.dd, amount: null, acc: preset.dd ? salAcc() : null, to: null, done: false, date: null, due: null, note: '', parts: []};
   const t0 = e.tpl ? expTpl(e.tpl) : null, isDD = e.dd;
+  // Descuento de ley: sale de su salario o del décimo (nombre, categoría y cuenta los pone el ingreso); el monto se puede ajustar.
+  const law = t0?.law ? t0 : null, lpar = law ? incOf(q, law.law.of) : null, calc = law && lpar ? lawAmt(law, lpar) : null;
   // La otra quincena del mismo mes (para marcar "no se paga" en las dos de una vez).
   const sib = qk(qp(k).y, qp(k).m, qp(k).h === 1 ? 2 : 1);
   const sibIt = e0?.tpl && hasData(sib) ? getQ(sib).exp.find(x => x.tpl === e0.tpl && !x.done && !x.skip) : null;
@@ -1453,14 +1603,16 @@ function expEditor(k, id, preset = {}) {
   const kk = planKey(k), pj = projectTo(kk), cnt0 = e0 && !e0.done && !e0.skip ? e0 : null;
   const baseEnd = a => a && a.open !== null && pj[a.id] ? r2(pj[a.id].end + (cnt0 && cnt0.acc === a.id ? cnt0.amount : 0)) : null;
   sheet(e0 ? e.name : (isDD ? 'Nuevo descuento directo' : 'Nuevo gasto'), `<form id="sf" novalidate><p class="ferr" hidden></p>
-    ${t0 ? `<p class="hint">Gasto fijo · ${esc(schedText(t0))}${cuota(e, k) ? ' · ' + esc(cuota(e, k)) : ''}</p>` : e0 ? '' : `<p class="hint">Quincena del ${esc(qLabelY(k))}</p>`}
-    <label class="f">Nombre<input name="name" value="${esc(e.name)}" maxlength="80" autocomplete="off" placeholder="${isDD ? 'Ej. Seguro Social' : 'Ej. Luz'}"></label>
+    ${law ? `<p class="hint">Descuento de ley · ${esc(lawWhy(law, lpar))}</p>` : t0 ? `<p class="hint">Gasto fijo · ${esc(schedText(t0))}${cuota(e, k) ? ' · ' + esc(cuota(e, k)) : ''}</p>` : e0 ? '' : `<p class="hint">Quincena del ${esc(qLabelY(k))}</p>`}
+    ${law ? `<input type="hidden" name="name" value="${esc(e.name)}"><input type="hidden" name="cat" value="${esc(e.cat)}"><input type="checkbox" name="dd" checked hidden><input type="hidden" name="to" value="">
+    <label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(e.amount))}" placeholder="0.00" autocomplete="off"></label>
+    <p class="help" data-calcbox>${calc !== null ? `Calculado: <b class="num">${money(calc)}</b>. Cámbialo solo si tu talonario dice otra cosa. <button type="button" class="lnk" data-x="calc"${e.amount === calc ? ' hidden' : ''}>Usar el calculado</button>` : ''}</p>` : `<label class="f">Nombre<input name="name" value="${esc(e.name)}" maxlength="80" autocomplete="off" placeholder="${isDD ? 'Ej. Seguro Social' : 'Ej. Luz'}"></label>
     <div class="row2"><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(e.amount))}" placeholder="0.00" autocomplete="off"></label><label class="f">Categoría<select name="cat">${catOpts(e.cat)}</select></label></div>
-    <label class="cb"><input type="checkbox" name="dd"${isDD ? ' checked' : ''}> Descuento directo: me lo descuentan de la quincena</label>
+    <label class="cb"><input type="checkbox" name="dd"${isDD ? ' checked' : ''}> Descuento directo: me lo descuentan de la quincena</label>`}
     <label class="f"><span data-paylbl>${isDD ? 'Se descuenta de' : 'Se paga desde'}</span><select name="pay">${opts([['', 'Sin asignar'], ...accList(e.acc)], e.acc || '')}</select></label>
     <p class="hint bkh" data-bkhint hidden></p>
-    <p class="help" data-ddhelp${isDD ? '' : ' hidden'}>Se aplica solo cuando marcas recibida tu quincena en esa cuenta.</p>
-    <label class="f">¿Pasa a otra cuenta tuya? (ahorro, transferencia o abono a tarjeta)<select name="to">${opts([['', 'No, es un gasto'], ...accList(e.to)], e.to)}</select></label>
+    <p class="help" data-ddhelp${isDD ? '' : ' hidden'}>${law ? `Se aplica solo cuando marcas recibido ${law.law.k[0] === 'd' ? 'el décimo' : 'tu salario'}.` : 'Se aplica solo cuando marcas recibida tu quincena en esa cuenta.'}</p>
+    ${law ? '' : `<label class="f">¿Pasa a otra cuenta tuya? (ahorro, transferencia o abono a tarjeta)<select name="to">${opts([['', 'No, es un gasto'], ...accList(e.to)], e.to)}</select></label>`}
     <label class="f" data-duewrap${isDD ? ' hidden' : ''}>Fecha límite de pago (opcional)<input type="date" name="due" value="${esc(e.due || '')}"></label>
     <label class="cb" data-donewrap${e.skip ? ' hidden' : ''}><input type="checkbox" name="done"${e.done ? ' checked' : ''}> <span data-donelbl>${isDD ? 'Aplicado' : 'Pagado'}</span></label>
     <label class="f" data-paid${e.done && !e.skip ? '' : ' hidden'}>Fecha<input type="date" name="date" value="${esc(e.date || today())}"></label>
@@ -1468,9 +1620,10 @@ function expEditor(k, id, preset = {}) {
     <label class="f" data-skipwhy${e.skip ? '' : ' hidden'}>¿Por qué no se paga?<input name="why" value="${esc(e.why || '')}" maxlength="120" autocomplete="off" placeholder="Ej. Los préstamos no se cobran en diciembre"></label>
     ${sibIt ? `<label class="cb" data-skipsib hidden><input type="checkbox" name="skipSib"> También en la otra quincena de ${esc(MESL[qp(k).m - 1])} (${esc(qLabel(sib))})</label>` : ''}
     <div data-movewrap${e.done || e.skip || isDD ? ' hidden' : ''}><button type="button" class="btn sm" data-x="move">Pagar en otra quincena…</button></div></div>` : ''}
-    <details${e.parts.length ? ' open' : ''}><summary>Desglose (opcional)</summary><div class="parts">${e.parts.map(partRow).join('')}</div><div class="pacts"><button type="button" class="btn sm" data-x="addrow" data-box=".parts">+ Concepto</button><span class="psum"></span><button type="button" class="lnk" data-x="usesum">Usar la suma como monto</button></div></details>
+    <details${e.parts.length ? ' open' : ''}${law ? ' hidden' : ''}><summary>Desglose (opcional)</summary><div class="parts">${e.parts.map(partRow).join('')}</div><div class="pacts"><button type="button" class="btn sm" data-x="addrow" data-box=".parts">+ Concepto</button><span class="psum"></span><button type="button" class="lnk" data-x="usesum">Usar la suma como monto</button></div></details>
     <label class="f">Nota<textarea name="note" rows="2" maxlength="300">${esc(e.note)}</textarea></label>
-    ${t0 ? '<label class="cb"><input type="checkbox" name="tpl"> Guardar también en el gasto fijo, para las próximas quincenas</label>' : ''}
+    ${t0 && !law ? '<label class="cb"><input type="checkbox" name="tpl"> Guardar también en el gasto fijo, para las próximas quincenas</label>' : ''}
+    ${law ? `<p class="help">Para cambiarlo en todas las quincenas, edita tu ingreso fijo en Ajustes.</p>` : ''}
     ${e0 ? '' : `<label class="f">Repetir<select name="rep">${opts([['', 'Solo en esta quincena'], ...SCHED], preset.rep ?? (isDD ? 'both' : ''))}</select></label>`}</form>`,
     `${e0 ? '<button type="button" class="btn dan" data-x="del">Eliminar</button>' : ''}<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">Guardar</button>`, p => {
       const f = $('#sf', p);
@@ -1489,6 +1642,7 @@ function expEditor(k, id, preset = {}) {
         $('[data-duewrap]', p).hidden = dd;
         $('[data-paylbl]', p).textContent = dd ? 'Se descuenta de' : 'Se paga desde';
         $('[data-donelbl]', p).textContent = dd ? 'Aplicado' : 'Pagado';
+        const cb = $('[data-x=calc]', p); if (cb) cb.hidden = hamt === calc;
       };
       wire(p, upd); upd();
       f.skip?.addEventListener('change', () => { if (f.skip.checked) f.why.focus(); });
@@ -1497,6 +1651,7 @@ function expEditor(k, id, preset = {}) {
       p.addEventListener('click', ev => {
         if (ev.target.closest('[data-x=del]')) delExp(k, e0.id);
         if (ev.target.closest('[data-x=move]')) { closeSheet(); moveDialog(k, e0.id); }
+        if (ev.target.closest('[data-x=calc]')) { f.amount.value = amtIn(calc); upd(); }
       });
       f.addEventListener('submit', ev => {
         ev.preventDefault();
@@ -1542,7 +1697,8 @@ function expEditor(k, id, preset = {}) {
               if (!dd) { if (t.sched === 'both') { if (qp(k).h === 1) t.due1 = dueDay; else t.due2 = dueDay; } else if (t.sched === 'q1') t.due1 = dueDay; else t.due2 = dueDay; }
               it.ed = false; it.accSet = false; it.dueSet = !!due && due !== dueFor(t, k);
             } else {
-              const base = expFrom(t, k);
+              const base = expFrom(t, k), bp = t.law?.of ? incOf(qq, t.law.of) : null;
+              if (bp) base.amount = lawAmt(t, bp); // un descuento de ley se compara con lo calculado sobre su ingreso
               it.ed = it.amount !== base.amount || it.note !== base.note || JSON.stringify(it.parts) !== JSON.stringify(base.parts);
               it.accSet = it.acc !== base.acc || it.to !== base.to;
               it.dueSet = it.due !== base.due;
@@ -1630,32 +1786,56 @@ function movedSheet(k, id) {
 }
 function incEditor(k, id) {
   const q = getQ(k), i0 = id ? incOf(q, id) : null; if (id && !i0) return;
-  const i = i0 ? clone(i0) : {id: null, tpl: null, name: '', amount: null, acc: null, done: false, date: null, extra: true, type: 'Bono'};
+  const i = i0 ? clone(i0) : {id: null, tpl: null, name: '', amount: null, gr: 0, acc: null, done: false, date: null, extra: true, type: 'Bono'};
   const t0 = i.tpl ? incTpl(i.tpl) : null;
+  // Salario en Panamá: el monto es salario + gastos de representación y sus descuentos de ley se recalculan al cambiarlo.
+  // Décimo: una partida calculada del salario, con sus propios descuentos.
+  const sal = t0?.kind === 'sal', dec = !!i.dec && !!t0?.law, hasGR = sal && (t0.g1 > 0 || t0.g2 > 0 || i.gr > 0);
+  const lawT = sal ? t0 : dec ? realInc(t0.law.inc) : null, laws = i0 ? lawOfInc(q, i0) : [];
+  const sal0 = r2(i.amount - (i.gr || 0));
+  const hint = dec ? `Décimo tercer mes · ${partida(qp(k).m)} · se paga el 15 de abril, de agosto y de diciembre` : sal ? `Salario en Panamá · ${schedText(t0)}` : t0 ? `Ingreso fijo · ${schedText(t0)}${t0.kind === 'int' ? ' · llega completo' : ''}` : '';
   sheet(i0 ? incTitle(i) : 'Ingreso extra', `<form id="sf" novalidate><p class="ferr" hidden></p>
-    ${t0 ? `<p class="hint">Ingreso fijo · ${esc(schedText(t0))}</p>` : `<label class="f">Tipo<select name="type">${opts(EXTRA.map(x => [x, x]), i.type || 'Bono')}</select></label>`}
+    ${t0 ? `<p class="hint">${esc(hint)}</p>` : `<label class="f">Tipo<select name="type">${opts(EXTRA.map(x => [x, x]), i.type || 'Bono')}</select></label>`}
     ${bankPicker('acc', i.acc, 'Llega a la cuenta')}
-    <div class="row2"><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(i.amount))}" placeholder="0.00" autocomplete="off"></label><label class="f">Concepto (opcional)<input name="name" value="${esc(i.name)}" maxlength="80" placeholder="${esc(i.type || 'Ej. Salario')}" autocomplete="off"></label></div>
+    ${hasGR ? `<div class="row2"><label class="f">Salario<input name="amount" inputmode="decimal" value="${esc(amtIn(sal0))}" placeholder="0.00" autocomplete="off"></label><label class="f">Gastos de representación<input name="gr" inputmode="decimal" value="${esc(amtIn(i.gr))}" placeholder="0.00" autocomplete="off"></label></div>
+    <label class="f">Concepto (opcional)<input name="name" value="${esc(i.name)}" maxlength="80" placeholder="Ej. Salario" autocomplete="off"></label>`
+    : dec ? `<label class="f">Monto de la partida<input name="amount" inputmode="decimal" value="${esc(amtIn(i.amount))}" placeholder="0.00" autocomplete="off"></label><input type="hidden" name="name" value="${esc(i.name)}">`
+    : `<div class="row2"><label class="f">${sal ? 'Salario' : 'Monto'}<input name="amount" inputmode="decimal" value="${esc(amtIn(i.amount))}" placeholder="0.00" autocomplete="off"></label><label class="f">Concepto (opcional)<input name="name" value="${esc(i.name)}" maxlength="80" placeholder="${esc(i.type || 'Ej. Salario')}" autocomplete="off"></label></div>`}
+    ${laws.length ? '<p class="hint" data-lawhint></p>' : ''}
     <label class="cb"><input type="checkbox" name="done"${i.done ? ' checked' : ''}> Recibido</label>
     <label class="f" data-paid${i.done ? '' : ' hidden'}>Fecha<input type="date" name="date" value="${esc(i.date || today())}"></label>
-    ${t0 ? '<p class="help">Al marcarlo recibido se aplican los descuentos directos de esa cuenta.</p>' : ''}
-    ${t0 ? '<label class="cb"><input type="checkbox" name="tpl"> Guardar cuenta y monto también en el ingreso fijo</label>' : ''}</form>`,
+    ${dec ? '<p class="help">Al marcarlo recibido se aplican sus descuentos: Seguro Social (7.25%) y renta. Si la partida no es la que calculé, cámbiala aquí y sus descuentos se recalculan.</p>' : sal ? '<p class="help">Al marcarlo recibido se aplican sus descuentos de ley y los descuentos directos de esa cuenta. Si cambias el monto, sus descuentos se recalculan.</p>' : t0 ? '<p class="help">Al marcarlo recibido se aplican los descuentos directos de esa cuenta.</p>' : ''}
+    ${t0 && !dec ? '<label class="cb"><input type="checkbox" name="tpl"> Guardar cuenta y monto también en el ingreso fijo</label>' : ''}</form>`,
     `${i0 ? '<button type="button" class="btn dan" data-x="del">Eliminar</button>' : ''}<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">Guardar</button>`, p => {
       const f = $('#sf', p);
-      wire(p, () => { $('[data-paid]', p).hidden = !f.done.checked; bankToggle(p, 'acc'); }); bankToggle(p, 'acc');
+      // Lo que te descontarían con los montos escritos (los descuentos ajustados a mano en esta quincena quedan como están).
+      const lawUpd = () => {
+        const h = $('[data-lawhint]', p); if (!h || !lawT) return;
+        const s = parseAmt(f.amount.value), g = f.gr ? (f.gr.value.trim() ? parseAmt(f.gr.value) : 0) : 0;
+        if (Number.isNaN(s) || Number.isNaN(g)) { h.hidden = true; return; }
+        const R = lawRates(lawT), tot = sum(laws, e => e.ed ? e.amount : lawCalc(lawT, R, expTpl(e.tpl)?.law?.k, s, g));
+        h.hidden = false; h.textContent = `Descuentos de ley: ${money(tot)} · te llega ${money(r2(s + g - tot))}`;
+      };
+      wire(p, () => { $('[data-paid]', p).hidden = !f.done.checked; bankToggle(p, 'acc'); lawUpd(); }); bankToggle(p, 'acc'); lawUpd();
       p.addEventListener('click', ev => { if (ev.target.closest('[data-x=del]')) delInc(k, i0.id); });
       f.addEventListener('submit', ev => {
         ev.preventDefault();
         const bank = bankValue(f, 'acc', p); if (!bank.ok) return;
-        const amount = parseAmt(f.amount.value), isDone = f.done.checked, date = isDone ? (okDate(f.date.value) ? f.date.value : today()) : null;
+        const amount = parseAmt(f.amount.value), gr = f.gr ? (f.gr.value.trim() ? parseAmt(f.gr.value) : 0) : (dec ? 0 : i.gr || 0);
+        const isDone = f.done.checked, date = isDone ? (okDate(f.date.value) ? f.date.value : today()) : null;
         const type = f.type ? f.type.value : i.type, name = f.name.value.trim() || (t0 ? '' : type), updT = !!f.tpl?.checked;
         if (Number.isNaN(amount) || amount < 0) return formErr(p, 'Escribe un monto válido.');
+        if (Number.isNaN(gr) || gr < 0) return formErr(p, 'Escribe un monto válido para los gastos de representación.');
         if (isDone && !bank.id && !bank.create) return formErr(p, 'Elige la cuenta a la que llegó.');
         if (bank.create) S.cfg.accounts.push(bank.create);
-        const acc = bank.create ? bank.create.id : bank.id;
+        const acc = bank.create ? bank.create.id : bank.id, total = r2(amount + gr);
         const t = i.tpl ? incTpl(i.tpl) : null;
         closeSheet();
-        if (updT && t) { t.acc = acc; if (name) t.name = name; if (t.sched === 'both' && t.a1 !== t.a2) { if (qp(k).h === 1) t.a1 = amount; else t.a2 = amount; } else { t.a1 = amount; t.a2 = amount; } }
+        if (updT && t) {
+          t.acc = acc; if (name) t.name = name;
+          const both = t.sched === 'both' && (t.a1 !== t.a2 || t.g1 !== t.g2);
+          if (both) { if (qp(k).h === 1) { t.a1 = amount; t.g1 = sal ? gr : 0; } else { t.a2 = amount; t.g2 = sal ? gr : 0; } } else { t.a1 = t.a2 = amount; t.g1 = t.g2 = sal ? gr : 0; }
+        }
         if ((updT && t) || bank.create) persistCfg();
         change([k], () => {
           const qq = ensureQ(k);
@@ -1664,9 +1844,10 @@ function incEditor(k, id) {
           const was = it.done, prevAcc = it.acc;
           if (was && !isDone) applyDD(qq, it, false);
           if (isDone && (!was || !it.at)) it.at = stamp(); if (!isDone) it.at = 0;
-          Object.assign(it, {name, amount, acc, done: isDone, date, type});
-          if (t && !updT) { const base = incFrom(t, k); it.ed = it.amount !== base.amount; it.accSet = it.acc !== base.acc; }
+          Object.assign(it, {name, amount: total, gr, acc, done: isDone, date, type});
+          if (t && !updT) { const base = incFrom(t, k); it.ed = it.amount !== base.amount || it.gr !== base.gr; it.accSet = it.acc !== base.acc; }
           if (t && updT) { it.ed = false; it.accSet = false; }
+          lawRecalc(qq, it); // sus descuentos de ley siguen al monto de esta quincena
           if (isDone && (!was || prevAcc !== acc)) return applyDD(qq, it, true, date);
         }, r => (i0 ? 'Cambios guardados' : `Ingreso agregado: ${name || type}`) + ddMsg(r), {noUndo: updT});
         if (updT) { syncTemplates(); render(); }
@@ -1676,7 +1857,9 @@ function incEditor(k, id) {
 function delInc(k, id) {
   const i = incOf(getQ(k), id); if (!i) return;
   closeSheet();
-  change([k], () => { const qq = ensureQ(k), x = incOf(qq, id); if (x.done) applyDD(qq, x, false); if (x.tpl && !qq.removed.includes(id)) qq.removed.push(id); qq.inc = qq.inc.filter(y => y.id !== id); }, `Eliminado de esta quincena: ${incTitle(i)}`);
+  const nLaw = getQ(k).exp.filter(e => e.of === id).length;
+  // Con el ingreso se van sus descuentos de ley de esta quincena (salvo los que marcaste pagados a mano).
+  change([k], () => { const qq = ensureQ(k), x = incOf(qq, id); if (x.done) applyDD(qq, x, false); if (x.tpl && !qq.removed.includes(id)) qq.removed.push(id); qq.inc = qq.inc.filter(y => y.id !== id); qq.exp = qq.exp.filter(e => e.of !== id || e.done); }, `Eliminado de esta quincena: ${incTitle(i)}${nLaw ? ' y sus descuentos de ley' : ''}`);
 }
 
 /* ---------- cuentas y tarjetas ---------- */
@@ -1850,39 +2033,126 @@ function readAmounts(f, sched) {
   return [Number.isNaN(a1) ? a2 : a1, Number.isNaN(a2) ? a1 : a2];
 }
 const vigencia = t => `<details${t.from || t.until ? ' open' : ''}><summary>Vigencia (opcional)</summary><p class="help" style="margin:0 0 10px">Para préstamos o pagos que terminan. Deja vacío si es indefinido.</p><div class="row2"><label class="f">Primer pago<input type="date" name="from" value="${esc(keyIn(t.from))}"></label><label class="f">Último pago<input type="date" name="until" value="${esc(keyIn(t.until))}"></label></div></details>`;
+// Gastos de representación del 15 y del 30 (vacíos = 0; si escribes solo uno y es cada quincena, vale para los dos).
+function readGR(f, sched) {
+  const v = x => x.value.trim() ? parseAmt(x.value) : null, g1 = v(f.g1), g2 = v(f.g2);
+  if ([g1, g2].some(x => Number.isNaN(x) || x < 0)) return null;
+  if (sched === 'q1') return [g1 || 0, g1 || 0];
+  if (sched === 'q2') return [g2 || 0, g2 || 0];
+  return [g1 ?? g2 ?? 0, g2 ?? g1 ?? 0];
+}
+const LAWBOX = [['css', 'Seguro Social', ''], ['se', 'Seguro Educativo', '1.25% del salario'], ['seGr', 'Seguro Educativo de los gastos de representación', '1.25%'], ['isr', 'Impuesto sobre la renta', ''], ['isrGr', 'Renta de gastos de representación', '']];
 function tplIncEditor(id) {
-  const t0 = id ? incTpl(id) : null;
-  const t = t0 ? clone(t0) : {name: '', sched: 'both', a1: null, a2: null, acc: null, from: null, until: null};
+  const t0 = id ? realInc(id) : null;
+  const t = t0 ? clone(t0) : {name: '', kind: 'sal', sched: 'both', a1: null, a2: null, g1: 0, g2: 0, law: normLaw({}), acc: null, from: null, until: null};
+  const L = t.law, gin = (n, v) => `<input name="${n}" inputmode="decimal" value="${esc(v ? amtIn(v) : '')}" placeholder="0.00" autocomplete="off">`;
   sheet(t0 ? (accById(t.acc) ? accName(t.acc) : incTitle(t)) : 'Nuevo ingreso fijo', `<form id="sf" novalidate><p class="ferr" hidden></p>
+    <label class="f">Tipo de ingreso<select name="kind">${opts(KIND_INC, t.kind)}</select></label>
+    <p class="help" data-kindhelp></p>
     ${bankPicker('acc', t.acc, 'Cuenta donde lo recibes')}
     <label class="f">Frecuencia<select name="sched">${opts(SCHED, t.sched)}</select></label>
     ${amountFields(t)}
-    <p class="help">Lo que cobras en esa cuenta, antes de descuentos. Lo que te descuentan (seguro social, renta, préstamos por planilla) agrégalo como gasto fijo y márcalo «Descuento directo».</p>
+    <div data-salbox>
+      <details${t.g1 || t.g2 ? ' open' : ''}><summary>Gastos de representación (opcional)</summary>
+        <div class="row2"><label class="f" data-when="both q1"><span data-lg>Del 15</span>${gin('g1', t.g1)}</label><label class="f" data-when="both q2"><span data-lg>Del 30</span>${gin('g2', t.g2)}</label></div>
+        <p class="help" style="margin:0">Si tu salario los tiene. Pagan Seguro Social y su propia renta: 10% hasta $25,000 al año y 15% de lo que pase de ahí.</p>
+      </details>
+      <div class="lawbox">
+        <p class="lh">Descuentos de ley <small data-lper></small></p>
+        ${LAWBOX.map(([k, lab, sub]) => `<label class="lw" data-lw="${k}"><input type="checkbox" name="l_${k}"${L[k] ? ' checked' : ''}><span>${esc(lab)}<small data-ls="${k}">${esc(sub)}</small></span><b class="num" data-lv="${k}"></b></label>`).join('')}
+        <p class="lwt"><span>Te llega</span><b class="num" data-lv="net"></b></p>
+      </div>
+      <label class="cb"><input type="checkbox" name="l_dec"${L.dec ? ' checked' : ''}> Recibo el décimo tercer mes</label>
+      <p class="help" data-dechelp></p>
+      <p class="help">Tasas de 2026, con la tabla de la DGI. Si tu talonario dice otra cosa, quita aquí lo que no te descuentan o cambia el monto en esa quincena.</p>
+    </div>
+    <p class="help" data-otherhelp>Lo que cobras en esa cuenta, antes de descuentos. Lo que te descuentan (préstamos por planilla, por ejemplo) agrégalo como gasto fijo y márcalo «Descuento directo».</p>
     <label class="f">Concepto (opcional)<input name="name" value="${esc(t.name)}" maxlength="60" placeholder="Ej. Salario" autocomplete="off"></label>
     ${vigencia(t)}</form>`,
     `${t0 ? '<button type="button" class="btn dan" data-x="del">Eliminar</button>' : ''}<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">Guardar</button>`, p => {
       const f = $('#sf', p);
-      wire(p, () => { schedFields(p); bankToggle(p, 'acc'); }); schedFields(p); bankToggle(p, 'acc');
+      // Lo que se ve en el recuadro de descuentos, calculado con lo que está escrito.
+      const draft = () => {
+        const sched = f.sched.value, am = readAmounts(f, sched) || [0, 0], g = readGR(f, sched) || [0, 0];
+        const law = Object.fromEntries([...LAWBOX.map(([k]) => k), 'dec'].map(k => [k, f['l_' + k].checked]));
+        return {sched, a1: am[0], a2: am[1], g1: g[0], g2: g[1], law, kind: 'sal'};
+      };
+      const upd = () => {
+        schedFields(p);
+        const kind = f.kind.value, sal = kind === 'sal', s = f.sched.value;
+        $$('[data-l15]', p).forEach((l, n) => { l.textContent = s === 'both' ? (sal ? `Salario del ${n ? 30 : 15}` : l.dataset.l15) : (sal ? 'Salario' : 'Monto'); });
+        $$('[data-lg]', p).forEach((l, n) => { l.textContent = s === 'both' ? `Del ${n ? 30 : 15}` : 'Cada mes'; });
+        f.g1.placeholder = s === 'both' && f.g2.value.trim() ? 'Igual al 30' : '0.00'; f.g2.placeholder = s === 'both' && f.g1.value.trim() ? 'Igual al 15' : '0.00';
+        $('[data-salbox]', p).hidden = !sal;
+        $('[data-otherhelp]', p).hidden = kind !== 'otro';
+        const kh = $('[data-kindhelp]', p); kh.hidden = kind === 'otro';
+        kh.textContent = sal ? 'Escribe tu salario bruto, antes de descuentos. Calculo el Seguro Social, el Seguro Educativo y la renta, y se descuentan solos cuando marcas recibida tu quincena.' : 'Llega completo: no se le hace ningún descuento.';
+        if (!sal) return;
+        const d = draft(), R = lawRates(d), h = s === 'q2' ? 2 : 1, sa = h === 1 ? d.a1 : d.a2, ga = h === 1 ? d.g1 : d.g2, gr = d.g1 > 0 || d.g2 > 0;
+        const v = {css: lawCalc(d, R, 'css', sa, ga), se: d.law.se ? r2(sa * LAWR.se) : 0, seGr: d.law.se && d.law.seGr ? r2(ga * LAWR.se) : 0, isr: lawCalc(d, R, 'isr', sa, ga), isrGr: lawCalc(d, R, 'isrg', sa, ga)};
+        const net = hh => { const s2 = hh === 1 ? d.a1 : d.a2, g2 = hh === 1 ? d.g1 : d.g2; return r2(s2 + g2 - ['css', 'se', 'isr', 'isrg'].reduce((t2, k) => t2 + lawCalc(d, R, k, s2, g2), 0)); };
+        for (const [k] of LAWBOX) { const row = $(`[data-lw="${k}"]`, p); row.hidden = (k === 'seGr' || k === 'isrGr') && !gr || (k === 'seGr' && !d.law.se); row.classList.toggle('off', !d.law[k]); $(`[data-lv="${k}"]`, p).textContent = d.law[k] ? '−' + money(v[k]) : '—'; }
+        $('[data-ls="css"]', p).textContent = gr ? '9.75% del salario y los gastos de representación' : '9.75% del salario';
+        $('[data-ls="isr"]', p).textContent = R.isrY > 0 ? `Tabla de la DGI: ${money(R.isrY)} al año, repartidos en tus pagos` : 'No pagas: ganas menos de $11,000 al año';
+        $('[data-ls="isrGr"]', p).textContent = `${pctTxt(R.rG)}, aparte del salario`;
+        const diff = s === 'both' && net(1) !== net(2);
+        $('[data-lper]', p).textContent = s === 'both' ? (diff ? 'en el pago del 15' : 'por quincena') : `al mes (el ${h === 1 ? 15 : 30})`;
+        $('[data-lv="net"]', p).textContent = diff ? `${money(net(1))} el 15 y ${money(net(2))} el 30` : money(net(h));
+        const dh = $('[data-dechelp]', p);
+        if (!d.law.dec) dh.textContent = 'Sin décimo: la renta se calcula con 12 salarios al año.';
+        else if (!R.dec) dh.textContent = 'Se paga el 15 de abril, de agosto y de diciembre: cada partida es un tercio de tu salario del mes. No lleva Seguro Educativo.';
+        else { const dc = lawCalc(d, R, 'dcss', R.dec, 0), di = lawCalc(d, R, 'disr', R.dec, 0); dh.textContent = `Se paga el 15 de abril, de agosto y de diciembre. Cada partida: ${money(R.dec)}${gr ? ' (con los gastos de representación)' : ''} − Seguro Social ${money(dc)} (7.25%)${di ? ` − renta ${money(di)}` : ''} = te llega ${money(r2(R.dec - dc - di))}. No lleva Seguro Educativo.`; }
+      };
+      wire(p, () => { upd(); bankToggle(p, 'acc'); }); upd(); bankToggle(p, 'acc');
       p.addEventListener('click', async ev => {
         if (!ev.target.closest('[data-x=del]')) return;
-        if (!await ask('Eliminar ingreso fijo', `¿Eliminar ${incTitle(t0)}? Se quita de la quincena actual y de las siguientes; las pasadas no cambian.`, 'Eliminar', true)) return;
+        if (!await ask('Eliminar ingreso fijo', `¿Eliminar ${incTitle(t0)}? Se quita de la quincena actual y de las siguientes${t0.kind === 'sal' ? ', con sus descuentos de ley y su décimo' : ''}; las pasadas no cambian.`, 'Eliminar', true)) return;
         S.cfg.incomes = S.cfg.incomes.filter(x => x.id !== t0.id);
         persistCfg(); syncTemplates(); render(); toast('Ingreso fijo eliminado');
       });
       f.addEventListener('submit', ev => {
         ev.preventDefault();
         const bank = bankValue(f, 'acc', p); if (!bank.ok) return;
-        const sched = f.sched.value, am = readAmounts(f, sched), from = keyOut(f.from.value), until = keyOut(f.until.value);
+        const kind = f.kind.value, sal = kind === 'sal', sched = f.sched.value, am = readAmounts(f, sched), from = keyOut(f.from.value), until = keyOut(f.until.value);
+        const g = sal ? readGR(f, sched) : [0, 0];
         if (!bank.id && !bank.create) return formErr(p, 'Elige la cuenta donde recibes este ingreso, o agrega una nueva.');
-        if (!am) return formErr(p, 'Escribe el monto.');
+        if (!am) return formErr(p, sal ? 'Escribe tu salario.' : 'Escribe el monto.');
+        if (!g) return formErr(p, 'Escribe un monto válido para los gastos de representación.');
         if (from && until && until < from) return formErr(p, 'El último pago no puede ser antes del primero.');
-        const live = t0 && incTpl(t0.id);
+        const live = t0 && realInc(t0.id);
         if (t0 && !live) return formErr(p, 'Este ingreso fijo ya no existe (se eliminó en otro dispositivo).');
         if (bank.create) S.cfg.accounts.push(bank.create);
-        const tt = live || {id: nid('t')};
-        Object.assign(tt, {name: f.name.value.trim(), sched, a1: am[0], a2: am[1], acc: bank.create ? bank.create.id : bank.id, from, until});
+        const tt = live || {id: nid('t')}, nowSal = sal && live?.kind !== 'sal';
+        const law = Object.fromEntries([...LAWBOX.map(([k]) => k), 'dec'].map(k => [k, f['l_' + k].checked]));
+        // Si el ingreso ya existía, los descuentos se calculan desde esta quincena (o la próxima, si ya recibiste la de ahora).
+        let lawFrom = sal ? live?.lawFrom ?? null : null;
+        if (nowSal && live) { const cur = curQ(), ci = S.qs[cur]?.inc.find(i => i.tpl === live.id); lawFrom = ci?.done ? qNext(cur) : cur; }
+        Object.assign(tt, {name: f.name.value.trim(), kind, sched, a1: am[0], a2: am[1], g1: g[0], g2: g[1], law: normLaw(law), lawFrom, acc: bank.create ? bank.create.id : bank.id, from, until});
         if (!live) S.cfg.incomes.push(tt);
-        persistCfg(); closeSheet(); syncTemplates(); render(); toast(t0 ? 'Ingreso fijo actualizado' : `Ingreso fijo agregado en ${accName(tt.acc)}`);
+        persistCfg(); closeSheet(); syncTemplates(); render();
+        const R = sal ? lawRates(tt) : null, h = sched === 'q2' ? 2 : 1, s1 = h === 1 ? tt.a1 : tt.a2, g1 = h === 1 ? tt.g1 : tt.g2;
+        const net = sal ? r2(s1 + g1 - ['css', 'se', 'isr', 'isrg'].reduce((x, k) => x + lawCalc(tt, R, k, s1, g1), 0)) : null;
+        toast((t0 ? 'Ingreso fijo actualizado' : `Ingreso fijo agregado en ${accName(tt.acc)}`) + (sal ? ` · te llega ${money(net)}${sched === 'both' ? ' por quincena' : ' al mes'}` : ''));
+        if (nowSal) { const start = lawFrom || (tt.from && tt.from > curQ() ? tt.from : curQ()), dup = lawDupes(tt); if (dup.length) setTimeout(() => lawDupesSheet(tt, dup, start), 300); }
+      });
+    });
+}
+// Descuentos de ley que tenías anotados a mano (descuento directo, en la cuenta del salario o sin cuenta): se ofrece terminarlos.
+const lawDupes = t => S.cfg.expenses.filter(x => x.dd && !ended(x) && (!x.acc || x.acc === t.acc) && LAW_RE.test(norm(x.name)));
+function lawDupesSheet(t, dup, start) {
+  sheet('Tus descuentos anotados a mano', `<form id="sf" novalidate><p class="eq" style="margin-bottom:12px">Desde la ${esc(qName(start))}, Quincenas calcula sola el Seguro Social, el Seguro Educativo y la renta de este salario. Estos descuentos los tenías anotados a mano: marca los que quieres terminar para que no se cobren dos veces.</p>
+    ${dup.map(x => `<label class="cb"><input type="checkbox" name="d_${esc(x.id)}" checked> ${esc(x.name)} · ${tplAmtText(x)}</label>`).join('')}
+    <p class="help" style="margin-top:4px">Quedan como «terminado» en Gastos fijos (su último pago, la ${esc(qName(qPrev(start)))}); las quincenas pasadas no cambian.</p></form>`,
+    `<span class="sp"></span><button type="button" class="btn" data-a="close">Dejar todos</button><button type="submit" form="sf" class="btn pri">Terminar los marcados</button>`, p => {
+      $('#sf', p).addEventListener('submit', ev => {
+        ev.preventDefault();
+        const until = qPrev(start), pick = dup.filter(x => ev.target['d_' + x.id]?.checked);
+        closeSheet(); if (!pick.length) return;
+        for (const x of pick) { const live = expTpl(x.id); if (!live) continue; if (live.from && live.from > until) S.cfg.expenses = S.cfg.expenses.filter(y => y !== live); else live.until = until; }
+        // También sale lo que quedaba pendiente de ellos desde esa quincena, aunque lo hubieras ajustado a mano.
+        const ids = new Set(pick.map(x => x.id));
+        for (const [k, q] of Object.entries(S.qs)) if (k >= start && q.src !== 'excel') { const n0 = q.exp.length; q.exp = q.exp.filter(e => !(ids.has(e.tpl) && !e.done)); if (q.exp.length !== n0) persistQ(k); }
+        persistCfg(); syncTemplates(); render(); toast(`${plural(pick.length, 'descuento terminado', 'descuentos terminados')}: ahora se calculan solos`);
       });
     });
 }
