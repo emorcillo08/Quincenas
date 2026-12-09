@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261209-1227 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261209-1450 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
+<meta name="quincenas-version" content="4.3">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +98,14 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .sig{flex:none;width:100%;max-width:1180px;margin:0 auto;padding:0 16px 28px}
 .sig div{display:flex;justify-content:center;border-top:1px solid var(--line);padding-top:24px}
 .sig img{display:block;width:230px;height:auto}
+.sig .ver{margin:10px 0 0;text-align:center;font-size:12px;color:var(--ink3)}
+/* versión: aviso de versión nueva (web) y novedades en Ajustes */
+.updbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;background:var(--bluel);border:1px solid #c9d6f2;border-radius:6px;padding:10px 14px;margin:0 0 16px;color:var(--navy);font-weight:500}
+.vline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 6px}
+.vline b{font-size:18px;color:var(--navy)}
+.rel{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rel li{color:var(--ink2);font-size:14px}
+.rel li b{color:var(--navy)}
 .cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 28px;align-items:start}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 .blk{margin:0 0 24px}
@@ -433,7 +442,7 @@ textarea.mono{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:220px}
  </div>
 </div></header>
 <main id="app"></main>
-<footer class="sig"><div><img src="data:image/webp;base64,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" width="373" height="134" alt="mundi · Edmundo Morcillo"></div></footer>
+<footer class="sig"><div><img src="data:image/webp;base64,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" width="373" height="134" alt="mundi · Edmundo Morcillo"></div><p class="ver"></p></footer>
 <div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1092,8 +1101,44 @@ function bankValue(f, name, p) {
 
 /* ---------- vistas ---------- */
 const tabOf = v => v === 'historial' ? 'cuentas' : v;
+/* ---------- versión ---------- */
+// Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
+const RELEASES = [
+  ['4.3', '2026-12-09', 'Número de versión al pie de cada pantalla y aquí, con las novedades; en la web, aviso cuando hay una versión nueva.'],
+  ['4.2', '2026-12-09', 'Los gastos de representación ya no pagan Seguro Educativo, y el salario internacional puede llevar décimo.'],
+  ['4.1', '2026-12-08', 'Navidad: en diciembre, gorro en el logo y luces bajo la barra.'],
+  ['4.0', '2026-12-08', 'Descuentos de ley de Panamá (Seguro Social, Seguro Educativo y renta), gastos de representación, décimo tercer mes y salario internacional.'],
+  ['3.0', '2026-12-06', 'Cuentas y tarjetas por banco, Metas, fechas límite con avisos y descuento directo en cada pago.'],
+  ['2.0', '2026-11-29', 'Cuenta de cada pago, avisos de fondos, pagar en otra quincena y la versión web con cuenta propia.'],
+  ['1.0', '2026-11-28', 'Primera versión: quincenas del 15 y del 30, ingresos y gastos fijos, cuentas y el plan.'],
+];
+const QV = D.querySelector('meta[name="quincenas-version"]')?.content || RELEASES[0][0];
+const QV_DATE = (RELEASES.find(r => r[0] === QV) || RELEASES[0])[1];
+const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+// Versión web: revisa si el sitio ya tiene una versión más nueva que la abierta (al abrir, al volver a la app cada 30 min
+// como mucho y con «Buscar actualización»). En la app de Claude no hace falta: siempre abre la última publicada.
+async function checkUpdate(force) {
+  if (!W.QHost?.web || S.chk === 'busy' || (!force && Date.now() - (S.chkAt || 0) < 18e5)) return;
+  S.chkAt = Date.now(); S.chk = 'busy'; if (force && S.cfg) renderMainOnly();
+  try {
+    const r = await fetch('index.html', {cache: 'no-store'});
+    const m = r.ok ? (await r.text()).match(/<meta name="quincenas-version" content="([^"]+)"/) : null;
+    S.chk = m ? 'ok' : 'err'; S.newVer = m && verCmp(m[1], QV) > 0 ? m[1] : null;
+  } catch { S.chk = 'err'; }
+  if (S.cfg) renderMainOnly();
+  if (force) toast(S.chk === 'err' ? 'No pude revisar: ¿tienes internet?' : S.newVer ? `Hay una versión nueva: la ${S.newVer}` : `Tienes la última versión (${QV})`);
+}
+// Actualizar: primero se guarda lo pendiente (hasta 4 s) y luego se recarga la página, que trae la versión nueva.
+async function appUpdate() {
+  toast('Actualizando…'); flushAll();
+  for (let i = 0; i < 20 && (Object.values(S.dirty).some(Boolean) || Object.values(S.busy).some(Boolean)); i++) await sleep(200);
+  location.reload();
+}
+const updBanner = () => S.newVer ? `<div class="updbar" role="status"><span>Hay una versión nueva de Quincenas: la ${esc(S.newVer)} (tienes la ${esc(QV)}).</span><button type="button" class="btn sm pri" data-a="app-update">Actualizar</button></div>` : '';
+
 function render() {
   S.vc = {}; S.renderedAt = Date.now();
+  const fv = $('.sig .ver'); if (fv) fv.textContent = `Quincenas ${QV} · ${fdate(QV_DATE, true)}`;
   const xmas = new Date().getMonth() === 11; // diciembre: gorro navideño en el logo y luces bajo la barra
   document.documentElement.classList.toggle('xmas', xmas); $('.brand').title = xmas ? '¡Feliz Navidad!' : '';
   $$('.tabs [data-v]').forEach(b => b.dataset.v === tabOf(S.view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -1109,7 +1154,7 @@ function renderMainOnly() {
   if (!S.cfg) { app.innerHTML = viewWelcome(); bell.hidden = true; return; }
   if (!okKey(S.sel)) S.sel = curQ();
   const n = alerts().length; bell.hidden = !n; bell.textContent = n;
-  app.innerHTML = ({inicio: viewInicio, quincena: viewQ, cuentas: viewCuentas, plan: viewPlan, metas: viewMetas, historial: viewHist, ajustes: viewAjustes}[S.view] || viewInicio)();
+  app.innerHTML = updBanner() + ({inicio: viewInicio, quincena: viewQ, cuentas: viewCuentas, plan: viewPlan, metas: viewMetas, historial: viewHist, ajustes: viewAjustes}[S.view] || viewInicio)();
   if (S.view === 'plan') drawChart();
   dueSignals();
 }
@@ -1501,7 +1546,11 @@ function viewAjustes() {
   </div></section>`;
   const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen. Los marcados «Calculado» salen de tu salario: se cambian en su ingreso fijo.</p>${ddCard}${expCards}</section>`;
   const datos = `<section class="blk">${lbl('Datos y respaldo')}<div class="card pad"><p class="eq" style="max-width:62ch">Tus datos se guardan en tu espacio privado de esta app: aunque compartas el enlace, nadie más los ve. Descarga un respaldo de vez en cuando.</p><div class="acts"><button type="button" class="btn" data-a="export">${IC.save}Respaldo (.json)</button><button type="button" class="btn" data-a="import">Importar respaldo</button><button type="button" class="btn" data-a="csv">Movimientos (.csv)</button>${S.canInstall ? '<button type="button" class="btn pri" data-a="install">Instalar como app</button>' : ''}</div>${W.QHost?.ios && !W.QHost.standalone ? '<p class="eq" style="margin-top:12px">Para tenerla como app en tu iPhone: toca el botón Compartir de Safari y elige «Agregar a inicio».</p>' : ''}${W.QAccount ? `<p class="eq acct" style="margin-top:12px">Sesión iniciada como <b>${esc(W.QAccount.email || W.QAccount.name || 'tu cuenta')}</b> · <button type="button" class="lnk" data-a="signout">Cerrar sesión</button></p>` : ''}</div></section>`;
-  return `<div class="cols"><div>${bancos}${ingresos}${avisos}</div><div>${gastos}</div></div>${datos}`;
+  const web = !!W.QHost?.web;
+  const vstat = !web ? 'En la app de Claude siempre ves la última versión. Para saber si la web está al día, compara este número con el que dice la web al pie de la pantalla o aquí en Ajustes.'
+    : S.chk === 'busy' ? 'Revisando…' : S.newVer ? `Hay una versión nueva: la ${S.newVer}.` : S.chk === 'ok' ? 'Tienes la última versión publicada.' : S.chk === 'err' ? 'No pude revisar si hay una versión nueva (¿sin internet?).' : '';
+  const version = `<section class="blk">${lbl('Versión')}<div class="card pad"><p class="vline"><b>Quincenas ${esc(QV)}</b><span class="muted">${esc(fdate(QV_DATE, true))} · ${web ? 'versión web' : 'app de Claude'}</span></p>${vstat ? `<p class="eq">${esc(vstat)}</p>` : ''}${web ? `<div class="acts" style="margin-top:10px">${S.newVer ? '<button type="button" class="btn pri" data-a="app-update">Actualizar</button>' : ''}<button type="button" class="btn" data-a="app-check"${S.chk === 'busy' ? ' disabled' : ''}>Buscar actualización</button></div>` : ''}<details style="margin:14px 0 0"><summary>Novedades</summary><ul class="rel">${RELEASES.map(([v, d, t]) => `<li><b>${esc(v)}</b> · ${esc(fdate(d, true))}<br>${esc(t)}</li>`).join('')}</ul></details></div></section>`;
+  return `<div class="cols"><div>${bancos}${ingresos}${avisos}</div><div>${gastos}</div></div>${datos}${version}`;
 }
 
 /* ---------- acciones rápidas ---------- */
@@ -2511,6 +2560,7 @@ const ACT = {
   'plan-prev': () => { const p = qAdd(planStart(), -2); S.planStart = S.cfg.startKey && p < S.cfg.startKey ? S.cfg.startKey : p; render(); }, 'plan-next': () => { S.planStart = qAdd(planStart(), 2); render(); }, 'plan-today': () => { S.planStart = null; render(); },
   'hf-type': d => { S.hf.type = d.v; S.hlimit = 150; render(); }, hmore: () => { S.hlimit += 300; $('#hlist').innerHTML = histList(); },
   'led-open': d => openRef(d.ref),
+  'app-check': () => checkUpdate(true), 'app-update': () => appUpdate(),
   export: () => exportJson(), import: () => $('#importFile').click(), csv: () => exportCsv(),
   install: () => { S.desktop?.install?.request().then(r => { if (r === 'installed') { S.canInstall = false; render(); } }).catch(() => toast('No se pudo instalar ahora.')); },
   signout: () => ask('Cerrar sesión', 'Tus datos quedan guardados en tu cuenta. Para volver a verlos, entra otra vez con el mismo correo.', 'Cerrar sesión').then(ok => { if (ok) { flushAll(); W.QAccount?.signOut(); } }),
@@ -2573,10 +2623,12 @@ async function boot() {
   if (!db || !uid) { S.mode = 'memory'; render(); return; }
   S.db = db; S.uid = uid; S.mode = 'db';
   render(); subscribe();
+  setTimeout(() => checkUpdate(), 5000); // versión web: ¿hay una más nueva en el sitio?
 }
 // Fechas límite: se revisan cada media hora y al volver a la app (cambia el día, llega la fecha de aviso…).
 setInterval(() => { if (S.cfg && D.visibilityState !== 'hidden' && !S.sheetOpen) { badgeN = -1; render(); } }, 18e5);
 D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible' && S.cfg && !S.sheetOpen && Date.now() - (S.renderedAt || 0) > 3e5) { badgeN = -1; render(); } });
+D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible') checkUpdate(); });
 // Versión web: el navegador avisa cuando se puede instalar como app (y cuando ya se instaló).
 W.addEventListener('q-installable', () => { S.canInstall = true; render(); });
 W.addEventListener('appinstalled', () => { S.canInstall = false; render(); });
