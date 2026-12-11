@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261210-1720 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261210-2210 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,8 +18,8 @@
 <script src="fb.js"></script>
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
-<meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.4">
+<meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
+<meta name="quincenas-version" content="4.5">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -357,6 +357,16 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 .mx thead .cellbtn{color:inherit;font-weight:600;text-decoration:none}
 .mx td.pd{background:var(--greenl)}
 .mx tr.cat th{color:var(--navy);font-weight:700;padding-top:16px;letter-spacing:.06em;text-transform:uppercase}
+.mx .fold{display:flex;align-items:center;gap:7px;width:100%;min-height:30px;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+.mx .fold:hover span{text-decoration:underline;text-underline-offset:3px}
+.mx .fold svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.mx .fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+.mx .fold small{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e8ebf4;color:var(--navy);font-size:11px;font-weight:600;letter-spacing:0;display:grid;place-items:center}
+.mx tr.shut th,.mx tr.shut td{background:#f6f7fb;border-bottom:1px solid var(--line)}
+.mx tr.shut td{font-weight:700;color:var(--navy);padding-top:16px}
+.mx tr.shut td.pd{background:var(--greenl)}
+.keyline .fall{margin-left:auto;min-height:24px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.mx .fold svg{transition:none}}
 .mx tfoot tr:first-child th,.mx tfoot tr:first-child td{border-top:2px solid var(--line)}
 .mx tr.rest th,.mx tr.rest td{font-weight:700;font-size:15px;color:var(--navy)}
 .mx tr.sal th,.mx tr.sal td{color:var(--ink3);font-weight:500}
@@ -617,7 +627,7 @@ function normCfg(c) {
     plans: arr(c.plans).filter(p => idOk(p?.id)).map(normPlan),
     startKey: key(c.startKey),
     merch: Object.fromEntries(Object.entries(obj(c.merch)).filter(([k, v]) => k && idOk(v) && ids.has(v))),
-    ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3},
+    ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3, fold: [...new Set(arr(c.ui?.fold).filter(x => x === '?' || idOk(x)))].slice(0, 200)},
   };
 }
 function normQ(q, k, cfg = S.cfg) {
@@ -947,7 +957,8 @@ const persistCfg = () => persist('config');
 function enqueue(id) { WQ.queue.add(id); pump(); }
 function docData(id) {
   if (id === 'config') return S.cfg ? {...clone(S.cfg), v: CV, kind: 'config', ts: Date.now()} : null;
-  if (id.startsWith('in-')) { const x = S.inbox[id.slice(3)]; return x ? {...clone(x), v: CV, kind: 'in', ts: Date.now()} : null; }
+  // Compra detectada: el documento guarda el tipo del movimiento (compra, débito…), igual que los que escribe el servidor.
+  if (id.startsWith('in-')) { const x = S.inbox[id.slice(3)]; return x ? {...clone(x), v: CV, ts: Date.now()} : null; }
   const q = S.qs[id.slice(2)];
   if (!q) return null;
   const d = clone(q); delete d.virtual; d.v = CV; d.kind = 'q'; d.ts = Date.now();
@@ -1129,7 +1140,8 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
-  ['4.4', '2026-12-10', 'Compras detectadas: pega el correo del banco (BAC, St. Georges y Davivienda) y la app lo registra en tu quincena al confirmarlo.'],
+  ['4.5', '2026-12-10', 'Plan: toca una categoría para contraerla y ver su subtotal por quincena; también puedes contraer o expandir todas.'],
+  ['4.4', '2026-12-10', 'Compras detectadas: reenvía (en la web) o pega el correo del banco (BAC, St. Georges y Davivienda) y la app lo registra en tu quincena al confirmarlo.'],
   ['4.3', '2026-12-09', 'Número de versión al pie de cada pantalla y aquí, con las novedades; en la web, aviso cuando hay una versión nueva.'],
   ['4.2', '2026-12-09', 'Los gastos de representación ya no pagan Seguro Educativo, y el salario internacional puede llevar décimo.'],
   ['4.1', '2026-12-08', 'Navidad: en diciembre, gorro en el logo y luces bajo la barra.'],
@@ -1180,8 +1192,12 @@ function renderMainOnly() {
   if (!S.cfg) { app.innerHTML = viewWelcome(); bell.hidden = true; return; }
   if (!okKey(S.sel)) S.sel = curQ();
   const n = alerts().length; bell.hidden = !n; bell.textContent = n;
+  const mxo = S.view === 'plan' ? $('.mx', app) : null, keep = mxo ? {l: mxo.scrollLeft, k: mxo.dataset.k} : null;
+  // Al volver a dibujar (p. ej. cuando llegan los datos guardados), el foco del teclado vuelve al mismo botón.
+  const fe = D.activeElement, fsel = fe && fe !== app && app.contains(fe) && fe.dataset?.a ? `[data-a="${CSS.escape(fe.dataset.a)}"]` + ['c', 'id', 'k', 'v'].map(x => fe.dataset[x] != null ? `[data-${x}="${CSS.escape(fe.dataset[x])}"]` : '').join('') : null;
   app.innerHTML = updBanner() + ({inicio: viewInicio, quincena: viewQ, cuentas: viewCuentas, plan: viewPlan, metas: viewMetas, historial: viewHist, ajustes: viewAjustes}[S.view] || viewInicio)();
-  if (S.view === 'plan') drawChart();
+  if (S.view === 'plan') { const m = keep?.l && $('.mx', app); if (m && m.dataset.k === keep.k) m.scrollLeft = keep.l; drawChart(); }
+  if (fsel) $(fsel, app)?.focus({preventScroll: true});
   dueSignals();
 }
 const lbl = (text, right = '') => `<div class="lbl"><span>${esc(text)}</span><i class="ln"></i>${right}</div>`;
@@ -1433,6 +1449,7 @@ function viewPlan() {
   const c0 = S.cfg.startKey && S.cfg.startKey > qAdd(cur, -6) ? S.cfg.startKey : qAdd(cur, -6);
   const data = qN(c0, 13).map(k => ({k, ...qStats(getQ(k)), fut: k > cur, cur: k === cur}));
   S.chart = data;
+  const mx = matrix(cols, cur); S.planCids = mx.cids;
   const fut = data.filter(d => d.k >= cur), lo = fut.reduce((m, d) => d.rest < m.rest ? d : m, fut[0]);
   const title = lo.rest < 0 ? `La quincena del ${qLabel(lo.k)} queda en rojo por ${money(-lo.rest)}` : `Tu restante más bajo viene el ${qLabel(lo.k)}: ${money(lo.rest)}`;
   return `<section class="blk">${lbl('Restante por quincena')}<div class="card pad">
@@ -1441,7 +1458,7 @@ function viewPlan() {
     <div class="fig" id="restfig"><svg aria-label="Restante por quincena" role="img"></svg><div class="tip" hidden></div></div>
   </div></section>
   <section class="blk">${lbl('Quincena por quincena', `<div class="qn"><button type="button" class="btn sm" data-a="plan-today">Hoy</button><button type="button" class="ib" data-a="plan-prev" aria-label="Quincenas anteriores">${IC.prev}</button><button type="button" class="ib" data-a="plan-next" aria-label="Quincenas siguientes">${IC.next}</button></div>`)}
-    <div class="card"><p class="keyline"><span><i></i>Pagado</span><span>Montos en dólares. Toca una quincena para abrirla.</span></p><div class="scroll mx">${matrix(cols, cur)}</div></div></section>`;
+    <div class="card"><p class="keyline"><span><i></i>Pagado</span><span>Montos en dólares. Toca una quincena para abrirla o una categoría para contraerla y ver su subtotal.</span>${mx.cids.length > 1 ? `<button type="button" class="lnk fall" data-a="plan-fold-all">${mx.cids.every(c => S.cfg.ui.fold.includes(c)) ? 'Expandir todas' : 'Contraer todas'}</button>` : ''}</p><div class="scroll mx" data-k="${esc(cols[0])}">${mx.html}</div></div></section>`;
 }
 function matrix(cols, cur) {
   const qs = cols.map(k => hasData(k) ? getQ(k) : null), rows = new Map(), inc = new Map();
@@ -1451,19 +1468,26 @@ function matrix(cols, cur) {
   const cell = (r, k) => { const c = r.cells[k]; return !c ? '<td></td>' : !c.n ? `<td class="sk" title="${esc(c.sk.tip)}">${esc(c.sk.lab)}</td>` : `<td class="${c.done ? 'pd' : ''}">${NF.format(c.v)}</td>`; };
   const order = S.cfg.cats.map(c => c.id), all = [...rows.values()];
   let body = '';
+  const cids = [], fold = new Set(S.cfg.ui.fold);
+  // Subtotal de una categoría en una quincena: lo que cuenta (sin «no se paga» ni lo pasado a otra quincena), como «Total gastos».
+  const subCell = (rs, k) => { const cs = rs.map(r => r.cells[k]).filter(c => c?.n); if (!cs.length) return '<td></td>'; return `<td class="${cs.every(c => c.done) ? 'pd' : ''}">${NF.format(r2(sum(cs, c => c.v)))}</td>`; };
   for (const cid of [...order, '?']) {
     const rs = all.filter(r => cid === '?' ? !order.includes(r.cat) : r.cat === cid);
     if (!rs.length) continue;
-    body += `<tr class="cat"><th colspan="${cols.length + 1}">${esc(cid === '?' ? 'Sin categoría' : catName(cid))}</th></tr>` + rs.map(r => `<tr><th>${esc(r.name)}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('');
+    cids.push(cid);
+    const shut = fold.has(cid), name = cid === '?' ? 'Sin categoría' : catName(cid);
+    const btn = `<button type="button" class="fold" data-a="plan-fold" data-c="${esc(cid)}" aria-expanded="${!shut}" title="${shut ? 'Expandir' : 'Contraer'}">${IC.down}<span>${esc(name)}</span>${shut ? `<small aria-label="${esc(plural(rs.length, 'gasto', 'gastos'))}">${rs.length}</small>` : ''}</button>`;
+    body += shut ? `<tr class="cat shut"><th>${btn}</th>${cols.map(k => subCell(rs, k)).join('')}</tr>`
+      : `<tr class="cat"><th colspan="${cols.length + 1}">${btn}</th></tr>` + rs.map(r => `<tr><th>${esc(r.name)}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('');
   }
   const st = qs.map(q => q ? qStats(q) : null), b = balances(), known = liveAccs().filter(a => a.open !== null && !isCard(a));
   const sal = known.length ? cols.map(k => k >= cur ? (p => sum(known, a => p[a.id]?.end || 0))(projectTo(k, b)) : null) : null;
-  return `<table><thead><tr><th>Gasto</th>${cols.map(k => `<th class="${k === cur ? 'cur' : ''}"><button type="button" class="cellbtn" data-a="qgo" data-k="${esc(k)}">${esc(qLabel(k))}${qp(k).y !== new Date().getFullYear() ? ' ' + qp(k).y : ''}</button></th>`).join('')}</tr></thead>
+  return {cids, html: `<table><thead><tr><th>Gasto</th>${cols.map(k => `<th class="${k === cur ? 'cur' : ''}"><button type="button" class="cellbtn" data-a="qgo" data-k="${esc(k)}">${esc(qLabel(k))}${qp(k).y !== new Date().getFullYear() ? ' ' + qp(k).y : ''}</button></th>`).join('')}</tr></thead>
   <tbody>${body || `<tr><td colspan="${cols.length + 1}" class="empty">Sin gastos en estas quincenas.</td></tr>`}</tbody>
   <tfoot><tr class="tot"><th>Total gastos</th>${st.map(s => `<td>${s ? NF.format(s.gas) : ''}</td>`).join('')}</tr>
   ${[...inc.values()].map(r => `<tr><th>${esc(r.name)}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('')}
   <tr class="rest"><th>Restante</th>${st.map(s => s ? `<td class="${s.rest < 0 ? 'neg' : ''}">${s.rest < 0 ? '−' : ''}${NF.format(Math.abs(s.rest))}</td>` : '<td class="muted">sin registro</td>').join('')}</tr>
-  ${sal ? `<tr class="sal"><th>Saldo en cuentas al cierre</th>${sal.map(v => `<td>${v == null ? '' : (v < 0 ? '−' : '') + NF.format(Math.abs(v))}</td>`).join('')}</tr>` : ''}</tfoot></table>`;
+  ${sal ? `<tr class="sal"><th>Saldo en cuentas al cierre</th>${sal.map(v => `<td>${v == null ? '' : (v < 0 ? '−' : '') + NF.format(Math.abs(v))}</td>`).join('')}</tr>` : ''}</tfoot></table>`};
 }
 let chartRO = null;
 function drawChart() {
@@ -2630,7 +2654,8 @@ function parseMail(raw) {
   const r = f.parse(t);
   return r.err ? r : {...r, fmt: f.id};
 }
-const normIn = (d, id) => { d = obj(d); return {id, kind: ['debito', 'gmail', 'nolei'].includes(d.kind) ? d.kind : 'compra', code: str(d.code).slice(0, 20), link: /^https:\/\/mail(-settings)?\.google\.com\//.test(str(d.link)) ? str(d.link) : '', from: str(d.from).slice(0, 140), err: str(d.err).slice(0, 200), fmt: str(d.fmt), bank: str(d.bank), brand: str(d.brand), last4: /^\d{4}$/.test(String(d.last4 || '')) ? String(d.last4) : '', merchant: str(d.merchant, 'Compra'), amount: r2(d.amount), cur: str(d.cur, 'USD'), date: okDate(d.date) ? d.date : today(), time: str(d.time), src: str(d.src, 'pegado'), at: Number(d.at) || 0}; };
+// Hasta la 4.4 los correos pegados se guardaban con kind 'in': el débito de Davivienda se reconoce por su formato.
+const normIn = (d, id) => { d = obj(d); return {id, kind: ['debito', 'gmail', 'nolei'].includes(d.kind) ? d.kind : d.fmt === 'dav-debito' ? 'debito' : 'compra', code: str(d.code).slice(0, 20), link: /^https:\/\/mail(-settings)?\.google\.com\//.test(str(d.link)) ? str(d.link) : '', from: str(d.from).slice(0, 140), err: str(d.err).slice(0, 200), fmt: str(d.fmt), bank: str(d.bank), brand: str(d.brand), last4: /^\d{4}$/.test(String(d.last4 || '')) ? String(d.last4) : '', merchant: str(d.merchant, 'Compra'), amount: r2(d.amount), cur: str(d.cur, 'USD'), date: okDate(d.date) ? d.date : today(), time: str(d.time), src: str(d.src, 'pegado'), at: Number(d.at) || 0}; };
 const inList = () => Object.values(S.inbox).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.at - b.at);
 const inCard = x => (x.brand || 'Tarjeta') + (x.last4 ? ' ···' + x.last4 : '');
 const inWhen = x => fdate(x.date) + (x.time ? ' · ' + x.time : '');
@@ -2639,7 +2664,7 @@ const inAcc = x => { if (!x.last4) return null; const m = S.cfg.accounts.filter(
 const inWord = x => ({debito: 'Débito detectado', gmail: 'Confirmación de Gmail', nolei: 'Correo que no reconocí'})[x.kind] || 'Compra detectada';
 const inMoney = x => x.kind === 'compra' || x.kind === 'debito';
 const inLine = x => inMoney(x) ? `${inWord(x)}: ${titleCase(x.merchant)} · ${money(x.amount)} ${x.kind === 'debito' ? 'de' : 'con'} ${inCard(x)}` : x.kind === 'gmail' ? `Gmail pide confirmar el reenvío a tu dirección de Quincenas${x.code ? ' · código ' + x.code : ''}` : `Llegó un correo que no reconocí: «${x.merchant}»`;
-const merchKey = m => norm(m).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+const merchKey = m => norm(m).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
 // ¿Ya hay un gasto igual (monto, fecha y cuenta) en esa quincena? Para no registrar dos veces la misma compra.
 function inDupe(x, acc) { const q = S.qs[qOf(x.date)]; return q ? q.exp.find(e => e.amount === x.amount && e.date === x.date && (!acc || e.acc === acc)) : null; }
 function inAdd(r, src = 'pegado') {
@@ -2720,7 +2745,7 @@ function inRegister(id, v) {
   const a = accById(v.acc);
   if (v.cat && S.pendCat?.id === v.cat) { const ci = S.cfg.cats.findIndex(c => c.id === 'otr'); S.cfg.cats.splice(ci < 0 ? S.cfg.cats.length : ci, 0, S.pendCat); }
   S.pendCat = null;
-  if (v.cat && v.remember) S.cfg.merch[merchKey(x.merchant)] = v.cat;
+  const mk = merchKey(x.merchant); if (v.cat && v.remember && mk) S.cfg.merch[mk] = v.cat;
   if (!a.last4 && x.last4 && (x.kind === 'debito' ? !isCard(a) : isCard(a))) a.last4 = x.last4;
   const note = `${x.kind === 'debito' ? 'Débito en' : 'Compra con'} ${inCard(x)}${x.time ? ' · ' + x.time : ''}`;
   if (v.to) ensureQ(k).mov.push({id: nid('m'), type: 'transfer', date: v.date, from: v.acc, to: v.to, acc: null, amount: r2(v.amount), note: v.name || note, at: stamp()});
@@ -2831,6 +2856,8 @@ const ACT = {
   'meta-new': () => metaEditor(null), 'meta-edit': d => metaEditor(d.id), 'meta-tog': d => metaToggle(d.id), 'meta-up': d => metaMove(d.id, -1), 'meta-down': d => metaMove(d.id, 1), 'meta-flt': d => { S.mf = d.v || ''; render(); }, 'meta-alldone': () => { S.showDone = true; render(); },
   'avisos-cfg': () => { closeSheet(); go('ajustes'); setTimeout(() => $('#avisos')?.scrollIntoView({block: 'start'}), 60); },
   'noti-on': () => notiOn(), 'noti-manage': () => { S.desktop?.permissions?.manage?.().then(notiInit).then(render).catch(() => {}); }, ics: () => exportIcs(),
+  'plan-fold': d => { const f = S.cfg.ui.fold, i = f.indexOf(d.c); if (i < 0) f.push(d.c); else f.splice(i, 1); persistCfg(); render(); },
+  'plan-fold-all': () => { const cs = S.planCids || [], f = S.cfg.ui.fold, all = cs.length && cs.every(c => f.includes(c)); S.cfg.ui.fold = all ? f.filter(c => !cs.includes(c)) : [...new Set([...f, ...cs])]; persistCfg(); render(); },
   'plan-prev': () => { const p = qAdd(planStart(), -2); S.planStart = S.cfg.startKey && p < S.cfg.startKey ? S.cfg.startKey : p; render(); }, 'plan-next': () => { S.planStart = qAdd(planStart(), 2); render(); }, 'plan-today': () => { S.planStart = null; render(); },
   'hf-type': d => { S.hf.type = d.v; S.hlimit = 150; render(); }, hmore: () => { S.hlimit += 300; $('#hlist').innerHTML = histList(); },
   'led-open': d => openRef(d.ref),
