@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261211-0950 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261211-1220 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.6">
+<meta name="quincenas-version" content="4.7">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -407,6 +407,13 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 .plbox p{margin:0}.plbox b{color:var(--navy)}
 .plbox .chkl{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);cursor:pointer}
 .plbox .chkl input{width:18px;height:18px;accent-color:var(--navy)}
+.inlk{margin:2px 0 12px}
+.inlk .chkl.opt{align-items:flex-start;font-weight:400;color:var(--ink2);padding:6px 8px;margin:0 -8px;border-radius:6px}
+.inlk .chkl.opt:hover{background:#dde6f8}
+.inlk .chkl.opt input{flex:none;min-height:0;height:18px;margin:2px 0 0;padding:0}
+.inlk .chkl.opt b{font-weight:600}
+.inlk .chkl.opt small{display:block;font-size:12.5px;color:var(--ink3);margin-top:1px}
+.inlk .tagm{font-style:normal;font-size:11.5px;font-weight:600;color:var(--green);background:var(--greenl);border-radius:999px;padding:1px 8px;white-space:nowrap}
 [data-frm].low{color:var(--red)}
 
 /* formularios y hojas */
@@ -1158,6 +1165,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.7', '2026-12-11', 'Compras detectadas: al elegir la categoría ves los pagos de esa categoría que tenías pendientes y puedes dejar pagado uno con ese movimiento, sin crear un gasto repetido.'],
   ['4.6', '2026-12-11', 'Avisos: toca × para descartar uno que no quieras tomar en cuenta. Abonar a una tarjeta trae lo presupuestado y la cuenta planificada, y deja pagado ese gasto. «Ver pagos de…» lleva a los pagos de la cuenta que no alcanza.'],
   ['4.5', '2026-12-10', 'Plan: toca una categoría para contraerla y ver su subtotal por quincena; también puedes contraer o expandir todas.'],
   ['4.4', '2026-12-10', 'Compras detectadas: reenvía (en la web) o pega el correo del banco (BAC, St. Georges y Davivienda) y la app lo registra en tu quincena al confirmarlo.'],
@@ -2780,6 +2788,20 @@ function inboxBlock() {
 }
 
 // Revisar una compra: nombre, monto, cuenta, categoría y fecha; al registrarla queda pagada en su quincena.
+// Pagos que ya tenías (4.7): al elegir la categoría de una compra o débito detectado se ofrecen los pendientes de esa
+// categoría en la quincena del movimiento, la siguiente y la anterior; elegir uno lo deja pagado con ese movimiento en vez
+// de crear un gasto repetido. No entran los pagados, los «no se paga», los pasados a otra quincena, los descuentos directos
+// (se aplican solos con el salario) ni los que pasan a la misma cuenta del movimiento.
+function inPlans(cat, date, acc, amt) {
+  const k0 = qOf(date), out = [];
+  for (const [r, k] of [k0, qAdd(k0, 1), qPrev(k0)].filter(hasData).entries()) for (const e of getQ(k).exp) {
+    if (e.cat !== cat || e.done || e.skip || e.dd || !(e.amount >= 0) || (acc && e.to === acc)) continue;
+    out.push({k, e, r, key: `${k}|${e.id}`, same: e.amount === amt});
+  }
+  return out.sort((a, b) => a.r - b.r || b.same - a.same || (a.e.due || '~').localeCompare(b.e.due || '~') || a.e.name.localeCompare(b.e.name));
+}
+// Se propone solo el único del mismo monto en la quincena del movimiento (o, si ahí no hay, el único de las otras dos).
+const inPick = cs => { const ex = cs.filter(c => c.same), here = ex.filter(c => !c.r); return here.length === 1 ? here[0] : !here.length && ex.length === 1 ? ex[0] : null; };
 function inSheet(id) {
   const x = S.inbox[id]; if (!x) return;
   const deb = x.kind === 'debito', a0 = inAcc(x), key = merchKey(x.merchant), cat0 = S.cfg.merch[key] && catById(S.cfg.merch[key]) ? S.cfg.merch[key] : 'otr';
@@ -2795,18 +2817,39 @@ function inSheet(id) {
     ${a0 ? '' : `<p class="help">Ninguna cuenta tiene los últimos dígitos ${esc(x.last4)}. Elige tu ${esc(deb ? 'cuenta' : x.brand || 'tarjeta')} y le guardo esos dígitos para reconocerla la próxima vez.</p>`}
     <div data-gasto><div class="row2"><label class="f">Categoría<select name="cat">${catOpts(cat0)}<option value="__new">+ Categoría nueva…</option></select></label><label class="f">Fecha<input type="date" name="date" value="${esc(x.date)}"></label></div>
     <label class="f" data-newcat hidden>Nombre de la categoría<input name="catNew" maxlength="40" placeholder="Ej. Comida" autocomplete="off"></label>
+    <div class="plbox inlk" data-link hidden></div>
     <label class="cb"><input type="checkbox" name="remember" checked> Usar esta categoría la próxima vez que llegue «${esc(titleCase(x.merchant))}»</label></div>
     ${dup ? `<p class="eq" style="color:var(--red);margin-top:10px">Ojo: en esa fecha ya registraste «${esc(dup.name)}» por ${money(dup.amount)}${dup.acc ? ' en ' + esc(accName(dup.acc)) : ''}. Si es lo mismo, descártalo.</p>` : ''}
     <p class="help" style="margin:12px 0 0" data-inq>Se registra como ${deb ? 'pagado' : 'pagada'} en la ${esc(qName(k))}${esc(what(a0))}</p></form>`,
     `<button type="button" class="btn dan" data-x="drop">Descartar</button><span class="sp"></span><button type="button" class="btn" data-a="close">Después</button><button type="submit" form="sf" class="btn pri">Registrar</button>`, p => {
-      const f = $('#sf', p), cs = f.cat, tr = () => deb && f.as.value === 'tr';
-      cs.addEventListener('change', () => { $('[data-newcat]', p).hidden = cs.value !== '__new'; if (cs.value === '__new') f.catNew.focus(); });
-      const upd = () => {
-        const a = accById(f.acc.value), kk = okDate(f.date.value) ? qOf(f.date.value) : k, t = accById(f.to.value);
-        $('[data-to]', p).hidden = !tr(); $('[data-gasto] .row2 label:first-child', p).hidden = tr(); $('[data-newcat]', p).hidden = tr() || cs.value !== '__new'; $('[data-gasto] .cb', p).hidden = tr();
-        $('[data-inq]', p).textContent = tr() ? `Se registra como transferencia en la ${qName(kk)}: sale de ${a ? aName(a) : 'la cuenta'} y entra a ${t ? aName(t) : 'la cuenta que elijas'}; no cuenta como gasto.` : `Se registra como ${deb ? 'pagado' : 'pagada'} en la ${qName(kk)}${what(a)}`;
+      const f = $('#sf', p), cs = f.cat, tr = () => deb && f.as.value === 'tr', box = $('[data-link]', p);
+      let typed = f.name.value, sel = null, selCat = null; // nombre escrito y pago elegido (clave «quincena|id») en esa categoría
+      const linked = () => { const v = !box.hidden && $('input[name=link]:checked', box)?.value; if (!v) return null; const [kk, eid] = v.split('|'), e = getQ(kk).exp.find(y => y.id === eid); return e ? {k: kk, e} : null; };
+      const drawLink = () => {
+        const cat = cs.value, cands = tr() || cat === '__new' ? [] : inPlans(cat, okDate(f.date.value) ? f.date.value : x.date, f.acc.value, x.amount);
+        if (!cands.length) { box.hidden = true; box.innerHTML = ''; return; }
+        const pre = selCat === cat && sel !== null && (sel === '' || cands.some(c => c.key === sel)) ? sel : inPick(cands)?.key || '';
+        box.innerHTML = `<p><b>¿Es uno de tus pagos de ${esc(catName(cat))}?</b> Elígelo y queda pagado con este ${deb ? 'débito' : 'cargo'}, sin crear un gasto repetido.</p>`
+          + cands.map(c => `<label class="chkl opt"><input type="radio" name="link" value="${esc(c.key)}"${c.key === pre ? ' checked' : ''}><span><b>${esc(c.e.name)}</b> · <span class="num">${money(c.e.amount)}</span>${c.same ? ' <i class="tagm">mismo monto</i>' : ''}<small>${esc([c.r ? qName(c.k) : 'Esta quincena', c.e.due ? dueWhen(c.e.due) : '', c.e.to ? `pasa a ${accName(c.e.to)}` : c.e.acc ? `desde ${accName(c.e.acc)}` : ''].filter(Boolean).join(' · '))}</small></span></label>`).join('')
+          + `<label class="chkl opt"><input type="radio" name="link" value=""${pre ? '' : ' checked'}><span><b>No, es un gasto nuevo</b></span></label>`;
+        box.hidden = false; sel = pre; selCat = cat;
       };
-      f.acc.addEventListener('change', upd); f.date.addEventListener('change', upd); f.to.addEventListener('change', upd); if (deb) f.as.addEventListener('change', upd);
+      const upd = () => {
+        const a = accById(f.acc.value), kk = okDate(f.date.value) ? qOf(f.date.value) : k, t = accById(f.to.value), L = linked(), amt = parseAmt(f.amount.value);
+        $('[data-to]', p).hidden = !tr(); $('[data-gasto] .row2 label:first-child', p).hidden = tr(); $('[data-newcat]', p).hidden = tr() || cs.value !== '__new'; $('[data-gasto] .cb', p).hidden = tr();
+        // Con un pago elegido, el nombre es el de ese pago (vuelve el que escribiste si eliges «No, es un gasto nuevo»).
+        if (L) { f.name.value = L.e.name; f.name.disabled = true; } else if (f.name.disabled) { f.name.disabled = false; f.name.value = typed; }
+        $('[data-inq]', p).textContent = tr() ? `Se registra como transferencia en la ${qName(kk)}: sale de ${a ? aName(a) : 'la cuenta'} y entra a ${t ? aName(t) : 'la cuenta que elijas'}; no cuenta como gasto.`
+          : L ? `Se marca como pagado «${L.e.name}» de la ${qName(L.k)}${what(a)}${!Number.isNaN(amt) && amt > 0 && r2(amt) !== L.e.amount ? ` Lo presupuestado era ${money(L.e.amount)}: queda en ${money(r2(amt))}.` : ''}`
+          : `Se registra como ${deb ? 'pagado' : 'pagada'} en la ${qName(kk)}${what(a)}`;
+      };
+      const redo = () => { drawLink(); upd(); };
+      cs.addEventListener('change', () => { $('[data-newcat]', p).hidden = cs.value !== '__new'; redo(); if (cs.value === '__new') f.catNew.focus(); });
+      box.addEventListener('change', ev => { if (ev.target.name === 'link') { sel = ev.target.value; upd(); } });
+      f.name.addEventListener('input', () => { if (!f.name.disabled) typed = f.name.value; });
+      f.amount.addEventListener('input', upd);
+      f.acc.addEventListener('change', redo); f.date.addEventListener('change', redo); f.to.addEventListener('change', upd); if (deb) f.as.addEventListener('change', redo);
+      redo();
       $('[data-x=drop]', p).addEventListener('click', () => { closeSheet(); inDiscard(id); });
       f.addEventListener('submit', ev => {
         ev.preventDefault();
@@ -2818,6 +2861,12 @@ function inSheet(id) {
           if (f.to.value === acc) return formErr(p, 'Elige dos cuentas distintas.');
           closeSheet(); return inRegister(id, {name, amount, acc, date, to: f.to.value});
         }
+        const L = linked();
+        if (L) {
+          if (L.e.done || L.e.skip) return formErr(p, `«${L.e.name}» ya no está pendiente. Elige otro o «No, es un gasto nuevo».`);
+          if (L.e.to === acc) return formErr(p, `«${L.e.name}» pasa a esa misma cuenta: elige la cuenta de donde salió el dinero.`);
+          closeSheet(); return inRegister(id, {amount, acc, date, cat: cs.value, remember: f.remember.checked, link: {k: L.k, id: L.e.id}});
+        }
         let cat = cs.value;
         if (cat === '__new') { const n = f.catNew.value.trim(); if (!n) return formErr(p, 'Escribe el nombre de la categoría nueva.'); const ex = S.cfg.cats.find(c => norm(c.name) === norm(n)); cat = ex ? ex.id : null; if (!cat) { cat = nid('k'); S.pendCat = {id: cat, name: n}; } }
         closeSheet();
@@ -2827,19 +2876,34 @@ function inSheet(id) {
 }
 function inRegister(id, v) {
   const x = S.inbox[id]; if (!x) return;
-  const k = qOf(v.date), snap = {cfg: clone(S.cfg), q: S.qs[k] ? clone(S.qs[k]) : null, x: clone(x)};
+  const k = v.link ? v.link.k : qOf(v.date), snap = {cfg: clone(S.cfg), q: S.qs[k] ? clone(S.qs[k]) : null, x: clone(x)};
+  if (v.link) { const e0 = getQ(k).exp.find(y => y.id === v.link.id); if (!e0 || e0.done || e0.skip) { toast('Ese pago ya no está pendiente: vuelve a revisarlo'); return; } }
   const a = accById(v.acc);
   if (v.cat && S.pendCat?.id === v.cat) { const ci = S.cfg.cats.findIndex(c => c.id === 'otr'); S.cfg.cats.splice(ci < 0 ? S.cfg.cats.length : ci, 0, S.pendCat); }
   S.pendCat = null;
   const mk = merchKey(x.merchant); if (v.cat && v.remember && mk) S.cfg.merch[mk] = v.cat;
   if (!a.last4 && x.last4 && (x.kind === 'debito' ? !isCard(a) : isCard(a))) a.last4 = x.last4;
   const note = `${x.kind === 'debito' ? 'Débito en' : 'Compra con'} ${inCard(x)}${x.time ? ' · ' + x.time : ''}`;
-  if (v.to) ensureQ(k).mov.push({id: nid('m'), type: 'transfer', date: v.date, from: v.acc, to: v.to, acc: null, amount: r2(v.amount), note: v.name || note, at: stamp()});
-  else ensureQ(k).exp.push({id: nid('x'), tpl: null, name: v.name, cat: v.cat, dd: false, amount: r2(v.amount), acc: v.acc, to: null, done: true, date: v.date, due: null, dueSet: false, note, parts: [], ed: false, accSet: false, auto: false, at: stamp(), skip: false, why: '', mv: null});
+  let msg;
+  if (v.link) {
+    // El pago que ya tenías queda pagado con este movimiento: su cuenta, fecha y monto reales (como al abonar a una tarjeta).
+    const e = ensureQ(k).exp.find(y => y.id === v.link.id), base = e.tpl ? expTpl(e.tpl) : null;
+    e.acc = v.acc; e.done = true; e.date = v.date; e.at = stamp(); e.auto = false;
+    if (e.amount !== r2(v.amount)) { e.amount = r2(v.amount); if (e.tpl) e.ed = true; }
+    if (e.tpl && base) e.accSet = e.acc !== base.acc || (e.to || null) !== (base.to || null);
+    e.note = e.note ? `${e.note} · ${note}` : note;
+    msg = `«${e.name}» quedó pagado: ${money(e.amount)} ${isCard(a) ? 'con' : 'desde'} ${aName(a)}`;
+  } else if (v.to) {
+    ensureQ(k).mov.push({id: nid('m'), type: 'transfer', date: v.date, from: v.acc, to: v.to, acc: null, amount: r2(v.amount), note: v.name || note, at: stamp()});
+    msg = `Transferencia de ${money(v.amount)}: ${aName(a)} → ${accName(v.to)}`;
+  } else {
+    ensureQ(k).exp.push({id: nid('x'), tpl: null, name: v.name, cat: v.cat, dd: false, amount: r2(v.amount), acc: v.acc, to: null, done: true, date: v.date, due: null, dueSet: false, note, parts: [], ed: false, accSet: false, auto: false, at: stamp(), skip: false, why: '', mv: null});
+    msg = `${v.name} · ${money(v.amount)} registrado en ${aName(a)}`;
+  }
   delete S.inbox[id];
   persistQ(k); persistCfg(); persist('in-' + id);
   render();
-  toast(v.to ? `Transferencia de ${money(v.amount)}: ${aName(a)} → ${accName(v.to)}${lowNow(v.acc)}` : `${v.name} · ${money(v.amount)} registrado en ${aName(a)}${lowNow(v.acc)}`, () => {
+  toast(msg + lowNow(v.acc), () => {
     S.cfg = snap.cfg; persistCfg();
     if (snap.q) S.qs[k] = snap.q; else delete S.qs[k]; persistQ(k);
     S.inbox[id] = snap.x; persist('in-' + id);
