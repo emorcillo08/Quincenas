@@ -1,5 +1,5 @@
 /* Quincenas · versión web.
-   index.html es la misma app que vive en Claude: pide sus servicios con window.claude.use('db' | 'user' | 'downloads' | 'desktop').
+   index.html es la misma app que vive en Claude: pide sus servicios con window.claude.use('db' | 'user' | 'downloads' | 'desktop' | 'mail').
    Aquí se responden con Firebase (Authentication y Firestore) y con el navegador. Además:
    - muestra la pantalla para entrar (Google o correo y contraseña),
    - guarda los datos de cada persona en Firestore, en users/<su id>/data/<documento>, con copia en el equipo para usarla sin conexión,
@@ -134,6 +134,20 @@
     },
   };
 
+  /* ---------- dirección de reenvío de correos (función de Netlify «buzon») ---------- */
+  const mail = {
+    async call(action = 'crear') {
+      if (N.onLine === false) throw err('offline', 'Sin conexión: inténtalo cuando vuelva el internet');
+      const token = await cur.getIdToken();
+      let r;
+      try { r = await fetch('/.netlify/functions/buzon', {method: 'POST', headers: {authorization: 'Bearer ' + token, 'content-type': 'application/json'}, body: JSON.stringify({action})}); }
+      catch { throw err('network', 'No se pudo conectar con el servidor de Quincenas'); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw err('server', j.error || (r.status === 404 ? 'El servidor de correos de Quincenas todavía no está publicado' : 'El servidor de Quincenas no respondió'));
+      return j;
+    },
+  };
+
   /* ---------- instalar como app ---------- */
   let installEvt = null, installed = standalone;
   W.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; W.dispatchEvent(new Event('q-installable')); });
@@ -161,6 +175,7 @@
         case 'desktop': return desktop;
         case 'user': { const u = await ready; return {id: async () => u.uid, name: async () => u.displayName || u.email || ''}; }
         case 'db': await ready; return db;
+        case 'mail': await ready; return mail;
         default: throw err('unavailable', `«${name}» no está disponible en la versión web`);
       }
     },

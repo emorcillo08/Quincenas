@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261209-1450 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261210-1720 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.3">
+<meta name="quincenas-version" content="4.4">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,6 +155,24 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 
 /* botones */
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:6px;background:var(--navy);color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--navy2);margin:0 0 24px}
+.cta2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border:1px dashed #b9c0d6;border-radius:6px;background:#fff;color:var(--navy);font-weight:600;margin:0 0 24px}
+.cta2:hover{background:#f6f7fb}
+.mbox{margin-top:14px;padding:14px;border-radius:6px;background:#f6f7fb;border:1px solid var(--line2)}
+.mbox .acts{margin-top:10px}
+.maddr{font:600 15px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--navy);word-break:break-all;margin:6px 0 0}
+.gh{font-size:14px;margin:16px 0 6px;color:var(--navy)}
+.gst{padding-left:20px;display:grid;gap:6px;color:var(--ink2);font-size:14px;margin:0}
+.cta2 svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inb .card{border-left:4px solid var(--red)}
+.inb .it .nm small{white-space:normal}
+.inb .it .btn{flex:none}
+.inic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fdeced;color:var(--red)}
+.inic svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inhd{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;margin-bottom:14px;border-radius:6px;background:#f6f7fb;border:1px solid var(--line2)}
+.inhd b{font-weight:700}
+.inhd .num{font-weight:700;font-size:18px;color:var(--navy)}
+.inhd small{grid-column:1/-1;font-size:13px;color:var(--ink3)}
+@media (max-width:520px){.inb .it .btn{display:none}}
 .cta svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
 .cta:active,.btn:active,.tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:600;white-space:nowrap;box-shadow:2px 2px 0 var(--sh)}
@@ -533,6 +551,7 @@ const LAW_RE = /seguro social|seguro educativo|seg\.? ?soc|seg\.? ?educ|\bcss\b|
 const VIEWS = ['inicio', 'quincena', 'cuentas', 'plan', 'metas', 'historial', 'ajustes'];
 const KIND = {ing: 'Ingreso', pag: 'Pago', tra: 'Transferencia', aju: 'Ajuste'};
 const IC = {
+  mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   prev: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
@@ -597,6 +616,7 @@ function normCfg(c) {
     }),
     plans: arr(c.plans).filter(p => idOk(p?.id)).map(normPlan),
     startKey: key(c.startKey),
+    merch: Object.fromEntries(Object.entries(obj(c.merch)).filter(([k, v]) => k && idOk(v) && ids.has(v))),
     ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3},
   };
 }
@@ -899,6 +919,7 @@ const dueTag = s => `<span class="due ${dueCls(s)}">${esc(dueWhen(s))}</span>`;
 const dueCount = () => dueList(S.cfg.ui.warn).length + cardDueList(S.cfg.ui.warn).length;
 function alerts() {
   const a = [], cur = curQ(), w = S.cfg.ui.warn;
+  for (const x of inList()) a.push({t: inLine(x), a: 'in-open', id: x.id, l: inMoney(x) ? 'Revisar' : 'Ver'});
   for (const x of dueList(w)) a.push({t: `${x.e.name} · ${money(x.e.amount)}: ${dueWhen(x.e.due)}`, a: 'due-edit', k: x.k, id: x.e.id, l: 'Ver'});
   for (const c of cardDueList(w)) a.push({t: `Pago de ${aName(c.a)}: ${dueWhen(c.due)} · debes ${money(c.debt)}`, a: 'card-pay', id: c.a.id, l: 'Abonar'});
   const od = overdueList();
@@ -926,6 +947,7 @@ const persistCfg = () => persist('config');
 function enqueue(id) { WQ.queue.add(id); pump(); }
 function docData(id) {
   if (id === 'config') return S.cfg ? {...clone(S.cfg), v: CV, kind: 'config', ts: Date.now()} : null;
+  if (id.startsWith('in-')) { const x = S.inbox[id.slice(3)]; return x ? {...clone(x), v: CV, kind: 'in', ts: Date.now()} : null; }
   const q = S.qs[id.slice(2)];
   if (!q) return null;
   const d = clone(q); delete d.virtual; d.v = CV; d.kind = 'q'; d.ts = Date.now();
@@ -977,17 +999,20 @@ function onSnap(snap) {
     if (S.dirty[id] || S.busy[id]) continue;
     const data = clone(d.data());
     if (id === 'config') { const n = normCfg(data); if (!S.cfg || JSON.stringify(n) !== JSON.stringify(normCfg(clone(S.cfg)))) S.cfg = n; }
+    else if (id.startsWith('in-')) S.inbox[id.slice(3)] = normIn(data, id.slice(3));
+    else if (id === 'buzon') S.buzon = /^[a-z0-9]{6,32}@[a-z0-9.-]+$/.test(str(data?.address)) ? {address: data.address} : null;
     else if (id.startsWith('q-') && okKey(id.slice(2))) { const k = id.slice(2), n = normQ(data, k); if (!S.qs[k] || JSON.stringify(n) !== JSON.stringify(normQ(clone(S.qs[k]), k))) S.qs[k] = n; }
   }
   for (const ch of snap.docChanges()) if (ch.type === 'removed') {
     const id = ch.doc.id;
     if (S.dirty[id] || S.busy[id]) continue;
-    if (id === 'config') S.cfg = null; else if (id.startsWith('q-')) delete S.qs[id.slice(2)];
+    if (id === 'config') S.cfg = null; else if (id.startsWith('q-')) delete S.qs[id.slice(2)]; else if (id.startsWith('in-')) delete S.inbox[id.slice(3)]; else if (id === 'buzon') S.buzon = null;
   }
   if (!snap.metadata.fromCache) S.synced = true;
   // Una vez por sesión, ya con los datos del servidor: lo pendiente de la quincena actual y las siguientes se pone al día con los
   // ingresos y gastos fijos, por si cambió cómo se calcula algo (p. ej. los descuentos de ley). No toca lo pagado ni lo editado.
   if (S.synced && S.cfg && !S.startSync) { S.startSync = true; syncTemplates(); }
+  if (S.synced && S.cfg) inNotify();
   if (S.sheetOpen) { setSync(); renderMainOnly(); return; }
   render();
 }
@@ -1104,6 +1129,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.4', '2026-12-10', 'Compras detectadas: pega el correo del banco (BAC, St. Georges y Davivienda) y la app lo registra en tu quincena al confirmarlo.'],
   ['4.3', '2026-12-09', 'Número de versión al pie de cada pantalla y aquí, con las novedades; en la web, aviso cuando hay una versión nueva.'],
   ['4.2', '2026-12-09', 'Los gastos de representación ya no pagan Seguro Educativo, y el salario internacional puede llevar décimo.'],
   ['4.1', '2026-12-08', 'Navidad: en diciembre, gorro en el logo y luces bajo la barra.'],
@@ -1210,11 +1236,13 @@ function viewInicio() {
   ];
   return `${setupCard()}${overdueBanner()}
   <div class="cols"><div>
+    ${inboxBlock()}
     <section class="blk">${qNavLabel(k)}${statCard(k, q)}</section>
     ${dueBlock()}
     ${toGet.length ? `<section class="blk">${lbl('Por recibir', `<b class="num bl">${money(sum(toGet, i => i.amount))}</b>`)}<div class="card"><ul class="list">${toGet.map(i => incRow(q, i)).join('')}</ul></div></section>` : ''}
     <section class="blk">${lbl('Por pagar', '<button type="button" class="more" data-a="nav" data-v="quincena">Ver todos</button>')}<div class="card">${pend.length ? `<ul class="list">${pend.slice(0, 6).map(e => expRow(q, e, k)).join('')}</ul>${pend.length > 6 ? `<button type="button" class="addrow" data-a="nav" data-v="quincena">Ver los ${pend.length - 6} pagos restantes</button>` : ''}` : '<p class="empty">No hay pagos pendientes.</p>'}${ddp.length ? `<p class="ddnote" style="padding-bottom:12px">Descuentos directos por aplicar: ${money(sum(ddp, e => e.amount))}. Se aplican solos al recibir tu quincena.</p>` : ''}</div></section>
-    <button type="button" class="cta" data-a="exp-new">${IC.plus}Nuevo gasto</button>
+    <button type="button" class="cta" data-a="exp-new" style="margin-bottom:10px">${IC.plus}Nuevo gasto</button>
+    <button type="button" class="cta2" data-a="in-paste">${IC.mail}Pegar correo de una compra</button>
   </div><div>
     <section class="blk">${lbl('Por cuenta', '<button type="button" class="more" data-a="nav" data-v="cuentas">Ver cuentas</button>')}${accs.length ? `<div class="tiles">${accs.map(a => homeTile(a, p[a.id], k)).join('')}</div>` : '<button type="button" class="tile add" data-a="acc-new">+ Agrega tu primera cuenta</button>'}</section>
     <section class="blk">${lbl('Accesos')}<div class="tiles">${tiles.map(([a, ic, c, t, s]) => `<button type="button" class="tile" data-a="${a}"><span class="${c}">${IC[ic]}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div></section>
@@ -1544,13 +1572,14 @@ function viewAjustes() {
     <div class="acts"><button type="button" class="btn" data-a="ics">${IC.cal}Agregar al calendario (.ics)</button></div>
     <p class="note" style="margin-top:8px">Descarga tus fechas límite como recordatorios que se repiten cada mes, con aviso ${plural(c.ui.warn, 'día', 'días')} antes y el mismo día. Ábrelo en tu teléfono o computadora: tu calendario te avisa aunque no abras Quincenas. Si cambias una fecha, vuelve a descargarlo.</p>
   </div></section>`;
+  const correo = `<section class="blk" id="correo">${lbl('Compras por correo')}<div class="card pad"><p class="eq" style="max-width:62ch">Cuando tu banco te avise por correo de una compra o un débito, copia el texto del correo y pégalo aquí: leo el comercio, el monto, la tarjeta y la fecha, y te la muestro para registrarla en tu quincena.</p><p class="note" style="margin-top:8px">Reconozco: ${esc(MAIL_FMTS.map(m => m.label).join('; '))}. La tarjeta o cuenta se reconoce por sus últimos 4 dígitos (en Bancos y cuentas).</p>${mailBox()}<div class="acts"><button type="button" class="btn pri" data-a="in-paste">${IC.mail}Pegar correo a mano</button>${Object.keys(c.merch).length ? `<button type="button" class="btn" data-a="merch-clear">Olvidar categorías por comercio (${Object.keys(c.merch).length})</button>` : ''}</div></div></section>`;
   const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen. Los marcados «Calculado» salen de tu salario: se cambian en su ingreso fijo.</p>${ddCard}${expCards}</section>`;
   const datos = `<section class="blk">${lbl('Datos y respaldo')}<div class="card pad"><p class="eq" style="max-width:62ch">Tus datos se guardan en tu espacio privado de esta app: aunque compartas el enlace, nadie más los ve. Descarga un respaldo de vez en cuando.</p><div class="acts"><button type="button" class="btn" data-a="export">${IC.save}Respaldo (.json)</button><button type="button" class="btn" data-a="import">Importar respaldo</button><button type="button" class="btn" data-a="csv">Movimientos (.csv)</button>${S.canInstall ? '<button type="button" class="btn pri" data-a="install">Instalar como app</button>' : ''}</div>${W.QHost?.ios && !W.QHost.standalone ? '<p class="eq" style="margin-top:12px">Para tenerla como app en tu iPhone: toca el botón Compartir de Safari y elige «Agregar a inicio».</p>' : ''}${W.QAccount ? `<p class="eq acct" style="margin-top:12px">Sesión iniciada como <b>${esc(W.QAccount.email || W.QAccount.name || 'tu cuenta')}</b> · <button type="button" class="lnk" data-a="signout">Cerrar sesión</button></p>` : ''}</div></section>`;
   const web = !!W.QHost?.web;
   const vstat = !web ? 'En la app de Claude siempre ves la última versión. Para saber si la web está al día, compara este número con el que dice la web al pie de la pantalla o aquí en Ajustes.'
     : S.chk === 'busy' ? 'Revisando…' : S.newVer ? `Hay una versión nueva: la ${S.newVer}.` : S.chk === 'ok' ? 'Tienes la última versión publicada.' : S.chk === 'err' ? 'No pude revisar si hay una versión nueva (¿sin internet?).' : '';
   const version = `<section class="blk">${lbl('Versión')}<div class="card pad"><p class="vline"><b>Quincenas ${esc(QV)}</b><span class="muted">${esc(fdate(QV_DATE, true))} · ${web ? 'versión web' : 'app de Claude'}</span></p>${vstat ? `<p class="eq">${esc(vstat)}</p>` : ''}${web ? `<div class="acts" style="margin-top:10px">${S.newVer ? '<button type="button" class="btn pri" data-a="app-update">Actualizar</button>' : ''}<button type="button" class="btn" data-a="app-check"${S.chk === 'busy' ? ' disabled' : ''}>Buscar actualización</button></div>` : ''}<details style="margin:14px 0 0"><summary>Novedades</summary><ul class="rel">${RELEASES.map(([v, d, t]) => `<li><b>${esc(v)}</b> · ${esc(fdate(d, true))}<br>${esc(t)}</li>`).join('')}</ul></details></div></section>`;
-  return `<div class="cols"><div>${bancos}${ingresos}${avisos}</div><div>${gastos}</div></div>${datos}${version}`;
+  return `<div class="cols"><div>${bancos}${ingresos}${avisos}${correo}</div><div>${gastos}</div></div>${datos}${version}`;
 }
 
 /* ---------- acciones rápidas ---------- */
@@ -2536,6 +2565,251 @@ $('#importFile').addEventListener('change', async e => {
 /* ---------- eventos ---------- */
 const go = v => { v = VIEWS.includes(v) ? v : 'inicio'; if (location.hash.slice(1) !== v) location.hash = v; else { S.view = v; render(); } };
 W.addEventListener('hashchange', () => { const v = location.hash.slice(1); S.view = VIEWS.includes(v) ? v : 'inicio'; render(); W.scrollTo(0, 0); });
+/* ---------- compras detectadas en correos del banco (4.4) ---------- */
+// Cada compra leída de un correo queda pendiente en su propio documento «in-<id>» hasta que se registra o se descarta.
+// Por ahora se pega el texto del correo en la app; después llegarán solas por reenvío (las escribe el lector de correos).
+S.inbox = {}; S.inSeen = null;
+const cleanMail = s => String(s || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/[ ​]/g, ' ').replace(/\s+/g, ' ').trim();
+const mailAmt = s => { s = String(s).trim(); if (/^\d{1,3}(\.\d{3})+,\d{2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = Number(s); return Number.isFinite(n) && n > 0 ? r2(n) : NaN; };
+const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s\-/.&(])([a-záéíóúñü])/g, (m, a, b) => a + b.toUpperCase()).trim();
+// Formatos que la app reconoce. Cada uno: id, banco, test(texto) y parse(texto) → compra o {err}.
+const MAIL_FMTS = [
+  {
+    id: 'bac-compra', bank: 'BAC', label: 'BAC · compras con tarjeta', subj: 'Transaccion Realizada',
+    test: t => /terminada en\s*\d{4}/i.test(t) && /detalles del movimiento/i.test(t),
+    parse: t => {
+      if (!/realizar una compra|compra con tu tarjeta/i.test(t)) return {err: 'Este aviso de BAC no es de una compra. Por ahora solo registro compras.'};
+      const card = t.match(/tarjeta\s+([A-Za-zÁÉÍÓÚáéíóú ]{2,20}?)\s+terminada en\s*(\d{4})/i);
+      const row = t.match(/Comercio\s+Monto\s+(.+?)\s+(USD|US\$|B\/\.|\$|[A-Z]{3})\s*([\d.,]+\d)/i) || t.match(/Comercio\s*:?\s*(.+?)\s+Monto\s*:?\s*(USD|US\$|B\/\.|\$|[A-Z]{3})\s*([\d.,]+\d)/i);
+      const dt = t.match(/(\d{4})[\/-](\d{2})[\/-](\d{2})[\sT-]+(\d{2}):(\d{2})/);
+      if (!card || !row) return {err: 'Es un correo de BAC, pero no encontré el comercio, el monto o la tarjeta.'};
+      const amount = mailAmt(row[3]);
+      if (Number.isNaN(amount)) return {err: 'No pude leer el monto de la compra.'};
+      const date = dt ? `${dt[1]}-${dt[2]}-${dt[3]}` : today();
+      const cur = /^(USD|US\$|\$|B\/\.)$/i.test(row[2]) ? 'USD' : row[2].toUpperCase();
+      return {kind: 'compra', bank: 'BAC', brand: titleCase(card[1]), last4: card[2], merchant: row[1].trim(), amount, cur, date: okDate(date) ? date : today(), time: dt ? `${dt[4]}:${dt[5]}` : ''};
+    },
+  },
+  {
+    id: 'sgb-consumo', bank: 'St. Georges Bank', label: 'St. Georges Bank · consumos con tarjeta', subj: 'Notificacion de Transacciones',
+    test: t => /tipo de operaci[oó]n/i.test(t) && /n[uú]mero de tarjeta/i.test(t),
+    parse: t => {
+      const tipo = (t.match(/Tipo de Operaci[oó]n\s*:?\s*(.+?)\s+(?:Monto|N[uú]mero de Tarjeta|Comercio|Fecha)\b/i) || [])[1] || '';
+      if (!/consumo|compra/i.test(tipo)) return {err: `Este aviso de St. Georges es de «${tipo || 'otra operación'}», no de un consumo. Por ahora solo registro compras.`};
+      const m = t.match(/Monto\s*:?\s*(USD|US\$|\$|B\/\.)?\s*([\d.,]+\d)/i), card = t.match(/N[uú]mero de Tarjeta\s*:?\s*(\d)\d{3}[\sX*•-]+(?:[X*•]{4}[\sX*•-]+)*(\d{4})\b/i);
+      const com = t.match(/Comercio\s*:?\s*(.+?)(?:\s+(?:Si usted no|Fecha y hora|Tipo de Operaci|Monto\s*:|N[uú]mero de Tarjeta)|$)/i);
+      const dt = t.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])?\.?\s?M?/i);
+      if (!m || !card || !com) return {err: 'Es un correo de St. Georges, pero no encontré el comercio, el monto o la tarjeta.'};
+      const amount = mailAmt(m[2]); if (Number.isNaN(amount)) return {err: 'No pude leer el monto del consumo.'};
+      let date = today(), time = '';
+      if (dt) { let [d, mo] = [Number(dt[1]), Number(dt[2])]; if (mo > 12 && d <= 12) [d, mo] = [mo, d]; let h = Number(dt[4]); if (dt[6]) { const pm = /p/i.test(dt[6]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; } const iso = `${dt[3]}-${pad(mo)}-${pad(d)}`; if (okDate(iso)) date = iso; time = `${pad(h)}:${dt[5]}`; }
+      const brand = {4: 'Visa', 5: 'Mastercard', 2: 'Mastercard', 3: 'Amex'}[card[1]] || 'Tarjeta';
+      return {kind: 'compra', bank: 'St. Georges Bank', brand, last4: card[2], merchant: com[1].trim(), amount, cur: !m[1] || /^(USD|US\$|\$|B\/\.)$/i.test(m[1]) ? 'USD' : m[1].toUpperCase(), date, time};
+    },
+  },
+  {
+    id: 'dav-debito', bank: 'Davivienda', label: 'Davivienda · retiros y débitos de cuenta', subj: 'Alertas Davivienda',
+    test: t => /davivienda/i.test(t) && /cuenta terminada en/i.test(t),
+    parse: t => {
+      const deb = /retiro|d[eé]bito|compra|pago/i.test((t.match(/ha realizado (?:un|una)\s+(.+?)\s+en su cuenta/i) || [])[1] || '');
+      if (!deb) return {err: 'Este aviso de Davivienda no es de un retiro o débito. Por ahora solo registro lo que sale de tu cuenta.'};
+      const acc = t.match(/cuenta terminada en\s*[*xX•·.]*\s*(\d{4})/i), m = t.match(/monto de\s*(USD|US\$|\$|B\/\.)?\s*([\d.,]+\d)/i);
+      const dt = t.match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/), con = t.match(/en concepto de\s+(.+?)(?:\s+Si no reconoce|\.\s|\.?$)/i);
+      if (!acc || !m) return {err: 'Es un correo de Davivienda, pero no encontré la cuenta o el monto.'};
+      const amount = mailAmt(m[2]); if (Number.isNaN(amount)) return {err: 'No pude leer el monto.'};
+      const iso = dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : '';
+      return {kind: 'debito', bank: 'Davivienda', brand: 'Cuenta', last4: acc[1], merchant: con ? con[1].trim() : 'Débito Davivienda', amount, cur: !m[1] || /^(USD|US\$|\$|B\/\.)$/i.test(m[1]) ? 'USD' : m[1].toUpperCase(), date: okDate(iso) ? iso : today(), time: dt ? `${dt[4]}:${dt[5]}` : ''};
+    },
+  },
+];
+function parseMail(raw) {
+  const t = cleanMail(raw);
+  if (!t) return {err: 'Pega el texto del correo.'};
+  const f = MAIL_FMTS.find(x => x.test(t));
+  if (!f) return {err: `No reconocí este correo. Por ahora leo: ${MAIL_FMTS.map(m => m.label).join('; ')}.`};
+  const r = f.parse(t);
+  return r.err ? r : {...r, fmt: f.id};
+}
+const normIn = (d, id) => { d = obj(d); return {id, kind: ['debito', 'gmail', 'nolei'].includes(d.kind) ? d.kind : 'compra', code: str(d.code).slice(0, 20), link: /^https:\/\/mail(-settings)?\.google\.com\//.test(str(d.link)) ? str(d.link) : '', from: str(d.from).slice(0, 140), err: str(d.err).slice(0, 200), fmt: str(d.fmt), bank: str(d.bank), brand: str(d.brand), last4: /^\d{4}$/.test(String(d.last4 || '')) ? String(d.last4) : '', merchant: str(d.merchant, 'Compra'), amount: r2(d.amount), cur: str(d.cur, 'USD'), date: okDate(d.date) ? d.date : today(), time: str(d.time), src: str(d.src, 'pegado'), at: Number(d.at) || 0}; };
+const inList = () => Object.values(S.inbox).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.at - b.at);
+const inCard = x => (x.brand || 'Tarjeta') + (x.last4 ? ' ···' + x.last4 : '');
+const inWhen = x => fdate(x.date) + (x.time ? ' · ' + x.time : '');
+// La cuenta de la compra: la que tiene esos últimos 4 dígitos (primero las tarjetas, sin archivar).
+const inAcc = x => { if (!x.last4) return null; const m = S.cfg.accounts.filter(a => a.last4 === x.last4 && !a.archived); return (x.kind === 'debito' ? m.find(a => !isCard(a)) : m.find(isCard)) || m[0] || null; };
+const inWord = x => ({debito: 'Débito detectado', gmail: 'Confirmación de Gmail', nolei: 'Correo que no reconocí'})[x.kind] || 'Compra detectada';
+const inMoney = x => x.kind === 'compra' || x.kind === 'debito';
+const inLine = x => inMoney(x) ? `${inWord(x)}: ${titleCase(x.merchant)} · ${money(x.amount)} ${x.kind === 'debito' ? 'de' : 'con'} ${inCard(x)}` : x.kind === 'gmail' ? `Gmail pide confirmar el reenvío a tu dirección de Quincenas${x.code ? ' · código ' + x.code : ''}` : `Llegó un correo que no reconocí: «${x.merchant}»`;
+const merchKey = m => norm(m).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+// ¿Ya hay un gasto igual (monto, fecha y cuenta) en esa quincena? Para no registrar dos veces la misma compra.
+function inDupe(x, acc) { const q = S.qs[qOf(x.date)]; return q ? q.exp.find(e => e.amount === x.amount && e.date === x.date && (!acc || e.acc === acc)) : null; }
+function inAdd(r, src = 'pegado') {
+  const same = inList().find(x => x.last4 === r.last4 && x.amount === r.amount && x.date === r.date && x.time === r.time);
+  if (same) return same.id;
+  const id = nid('c');
+  S.inbox[id] = normIn({...r, src, at: Date.now()}, id);
+  S.inSeen?.add(id);
+  persist('in-' + id);
+  return id;
+}
+function inDrop(id) { delete S.inbox[id]; persist('in-' + id); }
+
+function mailBox() {
+  if (!W.QHost?.web) return `<p class="note" style="margin-top:8px">En la versión web de Quincenas tienes una dirección propia para reenviar estos correos y que lleguen solos.</p>`;
+  if (S.mailBusy) return `<div class="mbox"><p class="eq">Un momento…</p></div>`;
+  if (!S.buzon) return `<div class="mbox"><p class="eq"><b>Que lleguen solos:</b> crea tu dirección de Quincenas y reenvía ahí los avisos del banco con una regla de tu correo.</p><div class="acts"><button type="button" class="btn pri" data-a="mail-addr" data-act="crear">${IC.mail}Crear mi dirección</button></div></div>`;
+  return `<div class="mbox"><p class="eq">Tu dirección para reenviar los avisos del banco:</p><p class="maddr">${esc(S.buzon.address)}</p><div class="acts"><button type="button" class="btn pri" data-a="mail-copy">Copiar dirección</button><button type="button" class="btn" data-a="mail-guide">Cómo reenviar los correos</button><button type="button" class="btn" data-a="mail-addr" data-act="cambiar">Cambiar dirección</button><button type="button" class="btn" data-a="mail-addr" data-act="quitar">Quitar</button></div></div>`;
+}
+function inboxBlock() {
+  const xs = inList();
+  if (!xs.length) return '';
+  const row = x => { if (!inMoney(x)) return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(x.kind === 'gmail' ? 'Gmail: confirma el reenvío' : x.merchant)}</b><small>${x.kind === 'gmail' ? (x.code ? 'Código ' + esc(x.code) : 'Abre para ver cómo confirmarlo') : esc((x.from ? 'De ' + x.from + ' · ' : '') + 'no lo reconocí')}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Ver</button></li>`;
+    const a = inAcc(x); return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(titleCase(x.merchant))}</b><small>${esc(inCard(x))} · ${esc(inWhen(x))} · ${a ? esc(aName(a)) : '<span class="w">elige la cuenta</span>'}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Revisar</button><span class="amt num">${money(x.amount)}</span></li>`; };
+  const all = xs.every(x => x.kind === 'compra');
+  return `<section class="blk inb">${lbl(xs.length === 1 ? inWord(xs[0]) : `${xs.length} ${all ? 'compras detectadas' : 'movimientos detectados'}`, '<button type="button" class="more" data-a="in-paste">Pegar otro correo</button>')}<div class="card"><p class="ddnote">Llegaron por correo del banco. Revísalos para registrarlos en tu quincena.</p><ul class="list">${xs.map(row).join('')}</ul></div></section>`;
+}
+
+// Revisar una compra: nombre, monto, cuenta, categoría y fecha; al registrarla queda pagada en su quincena.
+function inSheet(id) {
+  const x = S.inbox[id]; if (!x) return;
+  const deb = x.kind === 'debito', a0 = inAcc(x), key = merchKey(x.merchant), cat0 = S.cfg.merch[key] && catById(S.cfg.merch[key]) ? S.cfg.merch[key] : 'otr';
+  const accs = accList(a0?.id), dup = inDupe(x, a0?.id), k = qOf(x.date);
+  const others = liveAccs().filter(a => a.id !== a0?.id).map(a => [a.id, aName(a)]);
+  const what = a => !a ? '.' : isCard(a) ? ` y sube lo que debes en ${aName(a)}.` : ` y sale de ${aName(a)}.`;
+  sheet(inWord(x), `<form id="sf" novalidate><p class="ferr" hidden></p>
+    <div class="inhd"><b>${esc(x.merchant)}</b><span class="num">${money(x.amount)}${x.cur !== 'USD' ? ' ' + esc(x.cur) : ''}</span><small>${esc(x.bank ? x.bank + ' · ' : '')}${esc(inCard(x))} · ${esc(fdate(x.date, true))}${x.time ? ' a las ' + esc(x.time) : ''}</small></div>
+    ${x.cur !== 'USD' ? `<p class="eq" style="color:var(--red);margin-bottom:12px">Fue en ${esc(x.cur)}. Escribe abajo cuánto fue en dólares.</p>` : ''}
+    ${deb ? `<label class="f">Registrar como<select name="as">${opts([['gasto', 'Gasto (el dinero se fue)'], ['tr', 'Transferencia a otra cuenta mía']], 'gasto')}</select></label><p class="help" data-trhelp>Un débito por ACH puede ser un pago o un envío a otra cuenta tuya. Si fue a una cuenta tuya, elige «Transferencia» para que no cuente como gasto.</p>` : ''}
+    <div class="row2"><label class="f">Nombre<input name="name" maxlength="60" value="${esc(titleCase(x.merchant))}" autocomplete="off"></label><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(x.amount))}" autocomplete="off"></label></div>
+    <div class="row2"><label class="f">${deb ? 'Desde la cuenta' : 'Cuenta'}<select name="acc">${opts([['', 'Elige la cuenta'], ...accs], a0?.id || '')}</select></label><label class="f" data-to hidden>Hacia<select name="to">${opts([['', 'Elige la cuenta'], ...others], '')}</select></label></div>
+    ${a0 ? '' : `<p class="help">Ninguna cuenta tiene los últimos dígitos ${esc(x.last4)}. Elige tu ${esc(deb ? 'cuenta' : x.brand || 'tarjeta')} y le guardo esos dígitos para reconocerla la próxima vez.</p>`}
+    <div data-gasto><div class="row2"><label class="f">Categoría<select name="cat">${catOpts(cat0)}<option value="__new">+ Categoría nueva…</option></select></label><label class="f">Fecha<input type="date" name="date" value="${esc(x.date)}"></label></div>
+    <label class="f" data-newcat hidden>Nombre de la categoría<input name="catNew" maxlength="40" placeholder="Ej. Comida" autocomplete="off"></label>
+    <label class="cb"><input type="checkbox" name="remember" checked> Usar esta categoría la próxima vez que llegue «${esc(titleCase(x.merchant))}»</label></div>
+    ${dup ? `<p class="eq" style="color:var(--red);margin-top:10px">Ojo: en esa fecha ya registraste «${esc(dup.name)}» por ${money(dup.amount)}${dup.acc ? ' en ' + esc(accName(dup.acc)) : ''}. Si es lo mismo, descártalo.</p>` : ''}
+    <p class="help" style="margin:12px 0 0" data-inq>Se registra como ${deb ? 'pagado' : 'pagada'} en la ${esc(qName(k))}${esc(what(a0))}</p></form>`,
+    `<button type="button" class="btn dan" data-x="drop">Descartar</button><span class="sp"></span><button type="button" class="btn" data-a="close">Después</button><button type="submit" form="sf" class="btn pri">Registrar</button>`, p => {
+      const f = $('#sf', p), cs = f.cat, tr = () => deb && f.as.value === 'tr';
+      cs.addEventListener('change', () => { $('[data-newcat]', p).hidden = cs.value !== '__new'; if (cs.value === '__new') f.catNew.focus(); });
+      const upd = () => {
+        const a = accById(f.acc.value), kk = okDate(f.date.value) ? qOf(f.date.value) : k, t = accById(f.to.value);
+        $('[data-to]', p).hidden = !tr(); $('[data-gasto] .row2 label:first-child', p).hidden = tr(); $('[data-newcat]', p).hidden = tr() || cs.value !== '__new'; $('[data-gasto] .cb', p).hidden = tr();
+        $('[data-inq]', p).textContent = tr() ? `Se registra como transferencia en la ${qName(kk)}: sale de ${a ? aName(a) : 'la cuenta'} y entra a ${t ? aName(t) : 'la cuenta que elijas'}; no cuenta como gasto.` : `Se registra como ${deb ? 'pagado' : 'pagada'} en la ${qName(kk)}${what(a)}`;
+      };
+      f.acc.addEventListener('change', upd); f.date.addEventListener('change', upd); f.to.addEventListener('change', upd); if (deb) f.as.addEventListener('change', upd);
+      $('[data-x=drop]', p).addEventListener('click', () => { closeSheet(); inDiscard(id); });
+      f.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const name = f.name.value.trim() || titleCase(x.merchant), amount = parseAmt(f.amount.value), acc = f.acc.value, date = okDate(f.date.value) ? f.date.value : x.date;
+        if (Number.isNaN(amount) || amount <= 0) return formErr(p, 'Escribe un monto válido.');
+        if (!accById(acc)) return formErr(p, deb ? 'Elige la cuenta de donde salió el dinero.' : 'Elige la cuenta o tarjeta de la compra.');
+        if (tr()) {
+          if (!accById(f.to.value)) return formErr(p, 'Elige la cuenta a la que llegó el dinero.');
+          if (f.to.value === acc) return formErr(p, 'Elige dos cuentas distintas.');
+          closeSheet(); return inRegister(id, {name, amount, acc, date, to: f.to.value});
+        }
+        let cat = cs.value;
+        if (cat === '__new') { const n = f.catNew.value.trim(); if (!n) return formErr(p, 'Escribe el nombre de la categoría nueva.'); const ex = S.cfg.cats.find(c => norm(c.name) === norm(n)); cat = ex ? ex.id : null; if (!cat) { cat = nid('k'); S.pendCat = {id: cat, name: n}; } }
+        closeSheet();
+        inRegister(id, {name, amount, acc, date, cat, remember: f.remember.checked});
+      });
+    });
+}
+function inRegister(id, v) {
+  const x = S.inbox[id]; if (!x) return;
+  const k = qOf(v.date), snap = {cfg: clone(S.cfg), q: S.qs[k] ? clone(S.qs[k]) : null, x: clone(x)};
+  const a = accById(v.acc);
+  if (v.cat && S.pendCat?.id === v.cat) { const ci = S.cfg.cats.findIndex(c => c.id === 'otr'); S.cfg.cats.splice(ci < 0 ? S.cfg.cats.length : ci, 0, S.pendCat); }
+  S.pendCat = null;
+  if (v.cat && v.remember) S.cfg.merch[merchKey(x.merchant)] = v.cat;
+  if (!a.last4 && x.last4 && (x.kind === 'debito' ? !isCard(a) : isCard(a))) a.last4 = x.last4;
+  const note = `${x.kind === 'debito' ? 'Débito en' : 'Compra con'} ${inCard(x)}${x.time ? ' · ' + x.time : ''}`;
+  if (v.to) ensureQ(k).mov.push({id: nid('m'), type: 'transfer', date: v.date, from: v.acc, to: v.to, acc: null, amount: r2(v.amount), note: v.name || note, at: stamp()});
+  else ensureQ(k).exp.push({id: nid('x'), tpl: null, name: v.name, cat: v.cat, dd: false, amount: r2(v.amount), acc: v.acc, to: null, done: true, date: v.date, due: null, dueSet: false, note, parts: [], ed: false, accSet: false, auto: false, at: stamp(), skip: false, why: '', mv: null});
+  delete S.inbox[id];
+  persistQ(k); persistCfg(); persist('in-' + id);
+  render();
+  toast(v.to ? `Transferencia de ${money(v.amount)}: ${aName(a)} → ${accName(v.to)}${lowNow(v.acc)}` : `${v.name} · ${money(v.amount)} registrado en ${aName(a)}${lowNow(v.acc)}`, () => {
+    S.cfg = snap.cfg; persistCfg();
+    if (snap.q) S.qs[k] = snap.q; else delete S.qs[k]; persistQ(k);
+    S.inbox[id] = snap.x; persist('in-' + id);
+    render(); toast('Listo: volvió a quedar por revisar');
+  });
+}
+function inDiscard(id) {
+  const x = S.inbox[id]; if (!x) return;
+  inDrop(id); render();
+  toast(`Descartaste ${titleCase(x.merchant)} · ${money(x.amount)}`, () => { S.inbox[id] = x; persist('in-' + id); render(); toast('Listo, volvió a la lista'); });
+}
+// Pegar el texto del correo (mientras no llegan solos).
+function inPaste() {
+  sheet('Pegar correo del banco', `<form id="sf" novalidate><p class="ferr" hidden></p>
+    <p class="eq" style="margin-bottom:12px">Abre el correo del aviso de compra, selecciona todo el texto, cópialo y pégalo aquí. Leo el comercio, el monto, la tarjeta y la fecha.</p>
+    <label class="f">Texto del correo<textarea name="txt" rows="7" placeholder="Se acaba de realizar una compra con tu tarjeta…"></textarea></label>
+    <p class="help" style="margin:0">Reconozco: ${esc(MAIL_FMTS.map(m => m.label).join('; '))}. Pronto podrás reenviarlos para que lleguen solos.</p></form>`,
+    `<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">Leer correo</button>`, p => {
+      $('#sf', p).addEventListener('submit', ev => {
+        ev.preventDefault();
+        const r = parseMail(ev.target.txt.value);
+        if (r.err) return formErr(p, r.err);
+        const id = inAdd(r);
+        closeSheet(); render(); inSheet(id);
+      });
+    });
+}
+// Correos que no son movimientos: la confirmación de Gmail y los que no se reconocieron.
+function inOther(id) {
+  const x = S.inbox[id]; if (!x) return;
+  if (x.kind === 'gmail') return sheet('Confirma el reenvío de Gmail', `<p class="eq">Gmail quiere confirmar que puede reenviar tus correos a tu dirección de Quincenas. Escribe este código en Gmail, en <b>Configuración › Reenvío y correo POP/IMAP</b>:</p>
+    ${x.code ? `<div class="inhd" style="margin-top:12px"><b class="num" style="font-size:24px;letter-spacing:.08em">${esc(x.code)}</b><span></span><small>Código de confirmación de Gmail</small></div>` : ''}
+    ${x.link ? `<p class="eq">O abre el enlace de confirmación: <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">confirmar en Gmail</a>.</p>` : ''}
+    <p class="help" style="margin:12px 0 0">Después crea el filtro que reenvía los avisos del banco (ver «Cómo reenviar los correos» en Ajustes).</p>`,
+    `${x.code ? `<button type="button" class="btn" data-x="copy">Copiar código</button>` : ''}<span class="sp"></span><button type="button" class="btn pri" data-x="done">Listo</button>`, p => {
+      $('[data-x=copy]', p)?.addEventListener('click', () => copyTxt(x.code));
+      $('[data-x=done]', p).addEventListener('click', () => { closeSheet(); inDrop(id); render(); });
+    });
+  sheet('Correo que no reconocí', `<div class="inhd"><b>${esc(x.merchant)}</b><span></span><small>${esc(x.from ? 'De ' + x.from + ' · ' : '')}${esc(fdate(x.date, true))}</small></div>
+    <p class="eq">${esc(x.err || 'No reconocí este correo.')}</p>
+    <p class="help" style="margin:10px 0 0">Si es un aviso de compra de otro banco, pega su texto en «Pegar correo» para registrarlo a mano y pídele a quien administra Quincenas que agregue ese formato. Si no es un aviso de compra, revisa la regla de reenvío de tu correo para que no lo mande.</p>`,
+    `<button type="button" class="btn" data-x="paste">Pegar el texto</button><span class="sp"></span><button type="button" class="btn pri" data-x="done">Quitar</button>`, p => {
+      $('[data-x=paste]', p).addEventListener('click', () => { closeSheet(); inDrop(id); inPaste(); });
+      $('[data-x=done]', p).addEventListener('click', () => { closeSheet(); inDrop(id); render(); });
+    });
+}
+function copyTxt(t) { if (!t) return; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Copiado'), () => toast('No se pudo copiar: selecciónalo y cópialo a mano')); }
+// Dirección de reenvío (solo en la versión web: la crea el servidor de Quincenas).
+async function mailAddr(act = 'crear') {
+  if (act === 'cambiar' && !(await ask('Cambiar tu dirección', 'Te doy una dirección nueva y la de ahora deja de recibir correos. Tendrás que cambiarla también en la regla de reenvío de tu correo.', 'Cambiar'))) return;
+  if (act === 'quitar' && !(await ask('Dejar de recibir correos', 'Tu dirección deja de existir y los correos que reenvíes ya no llegarán a Quincenas. Recuerda borrar la regla de reenvío de tu correo.', 'Quitar dirección'))) return;
+  S.mailBusy = true; render();
+  try {
+    const m = await W.claude.use('mail');
+    const r = await m.call(act);
+    S.buzon = r.address ? {address: r.address} : null;
+    toast(act === 'quitar' ? 'Listo: ya no recibes correos' : act === 'cambiar' ? 'Listo: tienes una dirección nueva' : 'Listo: ya tienes tu dirección');
+    if (act === 'crear') setTimeout(mailGuide, 300);
+  } catch (e) { toast(e?.message && !/unavailable/.test(e.code || '') ? e.message : 'No se pudo conectar con el servidor de Quincenas'); }
+  S.mailBusy = false; render();
+}
+function mailGuide() {
+  const ad = S.buzon?.address || 'tu dirección de Quincenas', subj = MAIL_FMTS.map(m => `«${m.subj}»`);
+  sheet('Cómo reenviar los correos', `<p class="eq">Crea en tu correo una regla que reenvíe solo los avisos del banco a <b>${esc(ad)}</b>. Lo que llegue aparece en Inicio para que lo confirmes: nada se registra solo.</p>
+    <h4 class="gh">Hotmail / Outlook</h4><ol class="gst"><li>En outlook.com: <b>Configuración</b> (engranaje) › <b>Correo</b> › <b>Reglas</b> › <b>Agregar nueva regla</b>.</li><li>Nombre: «Quincenas».</li><li>Condición: <b>El asunto incluye</b> y agrega cada uno: ${esc(listY(subj))}.</li><li>Acción: <b>Redirigir a</b> (o «Reenviar a») y pega ${esc(ad)}.</li><li>Guarda.</li></ol>
+    <h4 class="gh">Gmail</h4><ol class="gst"><li>En gmail.com: <b>Configuración</b> › <b>Ver toda la configuración</b> › <b>Reenvío y correo POP/IMAP</b> › <b>Agregar una dirección de reenvío</b> y pega ${esc(ad)}.</li><li>Gmail manda un código: <b>te aparece aquí en Inicio</b> en un minuto. Cópialo y confírmalo en Gmail.</li><li>Deja el reenvío general <b>desactivado</b> y crea un filtro: <b>Filtros y direcciones bloqueadas</b> › <b>Crear un filtro</b> › en «Asunto» escribe ${esc(MAIL_FMTS.map(m => m.subj).join(' OR '))} › <b>Reenviarlo a</b> tu dirección de Quincenas.</li></ol>
+    <p class="help" style="margin:12px 0 0">Bancos que reconozco: ${esc(MAIL_FMTS.map(m => m.label).join('; '))}. Los demás correos llegan como «no reconocido» y no se guarda su contenido.</p>`,
+    `${S.buzon ? '<button type="button" class="btn" data-a="mail-copy">Copiar dirección</button>' : ''}<span class="sp"></span><button type="button" class="btn pri" data-a="close">Entendido</button>`);
+}
+// Avisos: cuando aparece una compra nueva (desde otro equipo o por correo) mientras la app está abierta.
+function inNotify() {
+  const ids = Object.keys(S.inbox);
+  if (!S.inSeen) { S.inSeen = new Set(ids); if (ids.length && S.noti.state === 'granted') sendNoti(ids.length === 1 ? inLine(S.inbox[ids[0]]) : `Tienes ${ids.length} correos del banco por revisar.`); return; }
+  const fresh = ids.filter(id => !S.inSeen.has(id));
+  fresh.forEach(id => S.inSeen.add(id));
+  if (!fresh.length) return;
+  const x = S.inbox[fresh[0]], t = fresh.length === 1 ? inLine(x) + (inMoney(x) ? '. Se va a registrar en tu quincena cuando lo confirmes.' : '') : `${fresh.length} correos del banco: revísalos para registrarlos.`;
+  if (!S.sheetOpen) toast(t);
+  if (S.noti.state === 'granted') sendNoti(t);
+}
+
 const ACT = {
   nav: d => go(d.v), close: () => closeSheet(),
   'nav-cuentas': () => go('cuentas'), 'nav-historial': () => go('historial'), 'nav-ajustes': () => go('ajustes'),
@@ -2561,6 +2835,9 @@ const ACT = {
   'hf-type': d => { S.hf.type = d.v; S.hlimit = 150; render(); }, hmore: () => { S.hlimit += 300; $('#hlist').innerHTML = histList(); },
   'led-open': d => openRef(d.ref),
   'app-check': () => checkUpdate(true), 'app-update': () => appUpdate(),
+  'in-open': d => { closeSheet(); const x = S.inbox[d.id]; if (x && !inMoney(x)) inOther(d.id); else inSheet(d.id); },
+  'mail-addr': d => mailAddr(d.act), 'mail-guide': () => mailGuide(), 'mail-copy': () => copyTxt(S.buzon?.address || ''), 'in-paste': () => inPaste(),
+  'merch-clear': () => ask('Olvidar categorías por comercio', 'Las próximas compras detectadas vuelven a proponer «Otros» hasta que elijas otra vez su categoría. Lo que ya registraste no cambia.', 'Olvidar').then(ok => { if (ok) { S.cfg.merch = {}; persistCfg(); render(); toast('Listo'); } }),
   export: () => exportJson(), import: () => $('#importFile').click(), csv: () => exportCsv(),
   install: () => { S.desktop?.install?.request().then(r => { if (r === 'installed') { S.canInstall = false; render(); } }).catch(() => toast('No se pudo instalar ahora.')); },
   signout: () => ask('Cerrar sesión', 'Tus datos quedan guardados en tu cuenta. Para volver a verlos, entra otra vez con el mismo correo.', 'Cerrar sesión').then(ok => { if (ok) { flushAll(); W.QAccount?.signOut(); } }),

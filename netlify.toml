@@ -21,3 +21,9 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Funciones del servidor (correos reenviados y dirección de cada usuario). Variables en Netlify:
+# FIREBASE_SERVICE_ACCOUNT (JSON de la cuenta de servicio de Firebase) y MAIL_DOMAIN (dominio de las direcciones).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
