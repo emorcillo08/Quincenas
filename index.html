@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261211-1220 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261215-0935 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.7">
+<meta name="quincenas-version" content="4.8">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -387,6 +387,9 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 /* avisos */
 .alert{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1px solid #f1b9bb;background:var(--redl);border-radius:6px;padding:12px 14px;margin:0 0 20px;color:#a3262b;box-shadow:3px 3px 0 #efc9ca}
 .alert span{flex:1;font-weight:500}
+.alert .adis{width:32px;height:32px;flex:none;color:#a3262b}
+.alert .adis svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.alert .adis:hover{background:#fff;color:var(--red)}
 .setup{padding:14px 16px;margin:0 0 20px}
 .setup ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
 .setup li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;color:var(--ink2)}
@@ -1165,6 +1168,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.8', '2026-12-15', 'El aviso de movimientos sin marcar ya no aparece en todas las quincenas: en la Quincena solo sale en la que tiene esos movimientos, y en Inicio se puede descartar con ×.'],
   ['4.7', '2026-12-11', 'Compras detectadas: al elegir la categoría ves los pagos de esa categoría que tenías pendientes y puedes dejar pagado uno con ese movimiento, sin crear un gasto repetido.'],
   ['4.6', '2026-12-11', 'Avisos: toca × para descartar uno que no quieras tomar en cuenta. Abonar a una tarjeta trae lo presupuestado y la cuenta planificada, y deja pagado ese gasto. «Ver pagos de…» lleva a los pagos de la cuenta que no alcanza.'],
   ['4.5', '2026-12-10', 'Plan: toca una categoría para contraerla y ver su subtotal por quincena; también puedes contraer o expandir todas.'],
@@ -1316,7 +1320,7 @@ function viewQ() {
   if (!hasData(k)) return noData(k);
   const q = getQ(k);
   LOW = k < curQ() ? new Set() : new Set(lowBanks(k).map(x => x.a.id));
-  return `${overdueBanner()}<div class="cols"><div>
+  return `${overdueBanner(k)}<div class="cols"><div>
     <section class="blk">${qNavLabel(k)}${statCard(k, q, true)}</section>
     <section class="blk">${lbl('Ingresos', `<b class="num">${money(sum(q.inc, i => i.amount))}</b>`)}<div class="card"><ul class="list">${q.inc.map(i => incRow(q, i)).join('') || '<li class="empty">No hay ingresos en esta quincena.</li>'}</ul><button type="button" class="addrow" data-a="inc-new">${IC.plus}Ingreso extra</button></div></section>
     <section class="blk">${lbl('Por cuenta')}<div class="card tbl banks">${bankTable(k)}</div></section>
@@ -1440,10 +1444,17 @@ function setupCard() {
   if (!st.length) return '';
   return `<div class="card setup"><div class="head"><b>Para que los saldos por cuenta sean exactos</b><button type="button" class="lnk" data-a="setup-hide">Ocultar</button></div><ul>${st.map(([t, a, l]) => `<li><span>${esc(t)}</span><button type="button" class="btn sm pri" data-a="${a}">${esc(l)}</button></li>`).join('')}</ul></div>`;
 }
-function overdueBanner() {
+// Aviso de movimientos sin marcar de quincenas pasadas (4.8). En la Quincena (con k) solo sale en la quincena que los tiene;
+// en Inicio (sin k) apunta a la más reciente y se puede descartar con × (vuelve solo si cambia).
+function overdueBanner(k) {
   const od = overdueList(); if (!od.length) return '';
-  const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1];
-  return `<div class="alert"><span>${n === 1 ? 'Hay 1 movimiento' : `Hay ${n} movimientos`} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}.</span><button type="button" class="btn sm" data-a="qgo" data-k="${esc(last.k)}">Revisar</button></div>`;
+  if (k) {
+    const x = od.find(o => o.k === k); if (!x) return '';
+    return `<div class="alert"><span>${x.n === 1 ? 'Hay 1 movimiento' : `Hay ${x.n} movimientos`} sin marcar en esta quincena.</span></div>`;
+  }
+  const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1], key = `od|${last.k}|${n}`;
+  if (isDis(key)) return '';
+  return `<div class="alert"><span>${n === 1 ? 'Hay 1 movimiento' : `Hay ${n} movimientos`} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}.</span><button type="button" class="btn sm" data-a="qgo" data-k="${esc(last.k)}">Revisar</button><button type="button" class="icbtn adis" data-a="alert-dis" data-v="${esc(key)}" aria-label="Descartar este aviso" title="Descartar este aviso">${IC.x}</button></div>`;
 }
 
 // --- Cuentas ---
@@ -2222,7 +2233,7 @@ function dismissAlert(key) {
   if (!key) return;
   const live = new Set(alerts(true).map(x => x.key));
   S.cfg.ui.dis = [...S.cfg.ui.dis.filter(x => live.has(x)), key].slice(-150);
-  persistCfg(); render(); alertsSheet();
+  persistCfg(); render(); if (S.sheetOpen && $('#shT')?.textContent === 'Avisos') alertsSheet();
   toast('Aviso descartado', () => { S.cfg.ui.dis = S.cfg.ui.dis.filter(x => x !== key); persistCfg(); render(); if (S.sheetOpen && $('#shT')?.textContent === 'Avisos') alertsSheet(); toast('El aviso volvió'); });
 }
 
