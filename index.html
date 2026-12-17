@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261216-1941 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261216-1950 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.9">
+<meta name="quincenas-version" content="4.10">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,8 +154,8 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .ib:active{transform:translate(2px,2px);box-shadow:none}
 
 .after{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
-.after .ah{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;color:var(--navy);line-height:1.3}
-.after .ah b{font-size:24px;font-weight:700;white-space:nowrap}
+.after .ah{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;font-size:14px;font-weight:600;color:var(--navy);line-height:1.4}
+.after .ah b{font-size:17px;font-weight:700;white-space:nowrap;margin-left:auto}
 .after ul{list-style:none;margin:6px 0 0;padding:0}
 .after li+li{border-top:1px solid var(--line2)}
 .after button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;padding:8px 0;min-height:44px}
@@ -1178,6 +1178,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.10', '2026-12-16', '«Después de pagar todo» muestra solo las cuentas donde recibes ingresos, sin tarjetas, con el total más pequeño.'],
   ['4.9', '2026-12-16', '«Después de pagar todo»: la tarjeta de la quincena muestra cuánto te quedaría en las cuentas desde las que pagas, y cambia con tus saldos.'],
   ['4.8', '2026-12-15', 'El aviso de movimientos sin marcar ya no aparece en todas las quincenas: en la Quincena solo sale en la que tiene esos movimientos, y en Inicio se puede descartar con ×.'],
   ['4.7', '2026-12-11', 'Compras detectadas: al elegir la categoría ves los pagos de esa categoría que tenías pendientes y puedes dejar pagado uno con ese movimiento, sin crear un gasto repetido.'],
@@ -1259,18 +1260,18 @@ function qNavLabel(k, withToday = true) {
   const rel = k === cur ? 'actual' : k > cur ? (k === qNext(cur) ? 'próxima' : 'futura') : 'pasada';
   return `<div class="lbl"><span>Quincena ${rel}</span><i class="ln"></i><div class="qn">${withToday && k !== cur ? '<button type="button" class="btn sm" data-a="qtoday">Hoy</button>' : ''}<button type="button" class="ib" data-a="qprev" aria-label="Quincena anterior">${IC.prev}</button><button type="button" class="ib" data-a="qnext" aria-label="Quincena siguiente">${IC.next}</button></div></div>`;
 }
-// Lo que queda en las cuentas de origen de los pagos de la quincena después de pagar todo (hoy + por recibir − por pagar).
+// Lo que queda en las cuentas donde llegan los ingresos de la quincena (sin tarjetas) después de pagar todo (hoy + por recibir − por pagar).
 function afterPay(k, q) {
   if (k < curQ()) return '';
-  const ex = payable(q), src = new Set(ex.filter(e => !e.dd).map(e => e.acc)), accs = liveAccs().filter(a => src.has(a.id));
+  const ex = payable(q), src = new Set(q.inc.map(i => i.acc)), accs = liveAccs().filter(a => !isCard(a) && src.has(a.id));
   if (!accs.length) return '';
-  const p = projectTo(k), known = accs.filter(a => !isCard(a) && a.open !== null), tot = sum(known, a => p[a.id].end);
+  const p = projectTo(k), known = accs.filter(a => a.open !== null), tot = sum(known, a => p[a.id].end);
   const noAcc = sum(ex.filter(e => !e.done && !accById(e.acc)), e => e.amount);
   const row = a => {
     const r = p[a.id], head = `<li><button type="button" data-a="funds" data-k="${esc(k)}" data-id="${esc(a.id)}"><span class="an">${esc(aName(a))}</span>`;
-    if (a.open === null) return `${head}<b>—</b><small>Falta ${isCard(a) ? 'la deuda' : 'el saldo'} de hoy</small></button></li>`;
+    if (a.open === null) return `${head}<b>—</b><small>Falta el saldo de hoy</small></button></li>`;
     const flow = `${r.inn ? ` · entra ${money(r.inn)}` : ''}${r.out ? ` · por pagar ${money(r.out)}` : ' · nada por pagar'}`;
-    return `${head}<b class="num${isLow(a, r.end) ? ' r' : ''}">${esc(balWord(a, r.end))}</b><small>Hoy ${esc(isCard(a) ? balWord(a, r.now).toLowerCase() : money(r.now))}${flow}</small></button></li>`;
+    return `${head}<b class="num${isLow(a, r.end) ? ' r' : ''}">${money(r.end)}</b><small>Hoy ${money(r.now)}${flow}</small></button></li>`;
   };
   return `<div class="after">
     <p class="ah"><span>Después de pagar todo te quedaría</span>${known.length ? `<b class="num${tot < 0 ? ' r' : ''}">${money(tot)}</b>` : ''}</p>
