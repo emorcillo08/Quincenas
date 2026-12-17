@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261215-0935 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261216-1941 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.8">
+<meta name="quincenas-version" content="4.9">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,6 +152,16 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .ib{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);flex:none;box-shadow:2px 2px 0 var(--sh)}
 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ib:active{transform:translate(2px,2px);box-shadow:none}
+
+.after{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
+.after .ah{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;color:var(--navy);line-height:1.3}
+.after .ah b{font-size:24px;font-weight:700;white-space:nowrap}
+.after ul{list-style:none;margin:6px 0 0;padding:0}
+.after li+li{border-top:1px solid var(--line2)}
+.after button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;padding:8px 0;min-height:44px}
+.after button b{font-weight:600;white-space:nowrap;text-align:right}
+.after small{grid-column:1/-1;font-size:13px;color:var(--ink3)}
+.after .an2{font-size:13px;color:var(--orange);font-weight:600;margin-top:4px}
 
 /* botones */
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:6px;background:var(--navy);color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--navy2);margin:0 0 24px}
@@ -1168,6 +1178,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.9', '2026-12-16', '«Después de pagar todo»: la tarjeta de la quincena muestra cuánto te quedaría en las cuentas desde las que pagas, y cambia con tus saldos.'],
   ['4.8', '2026-12-15', 'El aviso de movimientos sin marcar ya no aparece en todas las quincenas: en la Quincena solo sale en la que tiene esos movimientos, y en Inicio se puede descartar con ×.'],
   ['4.7', '2026-12-11', 'Compras detectadas: al elegir la categoría ves los pagos de esa categoría que tenías pendientes y puedes dejar pagado uno con ese movimiento, sin crear un gasto repetido.'],
   ['4.6', '2026-12-11', 'Avisos: toca × para descartar uno que no quieras tomar en cuenta. Abonar a una tarjeta trae lo presupuestado y la cuenta planificada, y deja pagado ese gasto. «Ver pagos de…» lleva a los pagos de la cuenta que no alcanza.'],
@@ -1248,6 +1259,25 @@ function qNavLabel(k, withToday = true) {
   const rel = k === cur ? 'actual' : k > cur ? (k === qNext(cur) ? 'próxima' : 'futura') : 'pasada';
   return `<div class="lbl"><span>Quincena ${rel}</span><i class="ln"></i><div class="qn">${withToday && k !== cur ? '<button type="button" class="btn sm" data-a="qtoday">Hoy</button>' : ''}<button type="button" class="ib" data-a="qprev" aria-label="Quincena anterior">${IC.prev}</button><button type="button" class="ib" data-a="qnext" aria-label="Quincena siguiente">${IC.next}</button></div></div>`;
 }
+// Lo que queda en las cuentas de origen de los pagos de la quincena después de pagar todo (hoy + por recibir − por pagar).
+function afterPay(k, q) {
+  if (k < curQ()) return '';
+  const ex = payable(q), src = new Set(ex.filter(e => !e.dd).map(e => e.acc)), accs = liveAccs().filter(a => src.has(a.id));
+  if (!accs.length) return '';
+  const p = projectTo(k), known = accs.filter(a => !isCard(a) && a.open !== null), tot = sum(known, a => p[a.id].end);
+  const noAcc = sum(ex.filter(e => !e.done && !accById(e.acc)), e => e.amount);
+  const row = a => {
+    const r = p[a.id], head = `<li><button type="button" data-a="funds" data-k="${esc(k)}" data-id="${esc(a.id)}"><span class="an">${esc(aName(a))}</span>`;
+    if (a.open === null) return `${head}<b>—</b><small>Falta ${isCard(a) ? 'la deuda' : 'el saldo'} de hoy</small></button></li>`;
+    const flow = `${r.inn ? ` · entra ${money(r.inn)}` : ''}${r.out ? ` · por pagar ${money(r.out)}` : ' · nada por pagar'}`;
+    return `${head}<b class="num${isLow(a, r.end) ? ' r' : ''}">${esc(balWord(a, r.end))}</b><small>Hoy ${esc(isCard(a) ? balWord(a, r.now).toLowerCase() : money(r.now))}${flow}</small></button></li>`;
+  };
+  return `<div class="after">
+    <p class="ah"><span>Después de pagar todo te quedaría</span>${known.length ? `<b class="num${tot < 0 ? ' r' : ''}">${money(tot)}</b>` : ''}</p>
+    <ul>${accs.map(row).join('')}</ul>
+    ${noAcc ? `<p class="an2">Falta restar ${money(noAcc)} de pagos sin cuenta.</p>` : ''}
+  </div>`;
+}
 function statCard(k, q, detail) {
   const st = qStats(q), cur = curQ(), nxt = qNext(cur), dd = daysTo(qDate(nxt));
   const free = r2(st.ing - st.gas), base = Math.max(st.ing, st.gas) || 1, w = v => (Math.max(0, v) / base * 100).toFixed(2) + '%';
@@ -1260,6 +1290,7 @@ function statCard(k, q, detail) {
     <div class="kpis"><div><b class="g">${st.nPaid}</b><span>Pagados</span></div><div><b class="o">${st.n - st.nPaid}</b><span>Por pagar</span></div><div><b class="bl">${st.nGot}/${st.nInc}</b><span>Recibidos</span></div><div><b class="${st.noAcc ? 'r' : ''}">${st.noAcc}</b><span>Sin cuenta</span></div></div>
     <div class="rail" role="img" aria-label="Pagado ${money(st.paid)}, por pagar ${money(st.pend)}, ${free >= 0 ? 'libre ' + money(free) : 'faltan ' + money(-free)}"><span class="s-paid" style="width:${w(st.paid)}"></span><span class="s-pend" style="width:${w(st.pend)}"></span>${free < 0 ? `<span class="tick" style="left:${w(st.ing)}" title="Hasta aquí alcanzan los ingresos"></span>` : ''}</div>
     <ul class="legend"><li><i class="k-paid"></i>Pagado<b class="num">${money(st.paid)}</b></li><li><i class="k-pend"></i>Por pagar<b class="num">${money(st.pend)}</b></li><li><i class="k-free"></i>${free >= 0 ? 'Libre' : 'Faltan'}<b class="num${free < 0 ? ' neg' : ''}">${money(Math.abs(free))}</b></li>${st.toGet > 0 ? `<li><i class="k-in"></i>Por recibir<b class="num">${money(st.toGet)}</b></li>` : ''}</ul>
+    ${afterPay(k, q)}
   </div>`;
 }
 const noData = k => `${qNavLabel(k)}<div class="card pad"><p class="title">Quincena del ${esc(qLabelY(k))} <span class="qname">${esc(qName(k))}</span></p><p class="eq" style="margin:8px 0 16px;max-width:60ch">No hay registro de esta quincena: tu historial en Quincenas empieza el ${esc(qLabelY(S.cfg.startKey))}.</p><button type="button" class="btn" data-a="qreg">Registrarla con mis ingresos y gastos fijos</button></div>`;
