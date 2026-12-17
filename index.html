@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261216-1950 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261216-2046 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.10">
+<meta name="quincenas-version" content="4.11">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -429,6 +429,29 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 .inlk .tagm{font-style:normal;font-size:11.5px;font-weight:600;color:var(--green);background:var(--greenl);border-radius:999px;padding:1px 8px;white-space:nowrap}
 [data-frm].low{color:var(--red)}
 
+/* 4.11: movimientos sin marcar, compras con tarjeta y sugerencia de tarjeta */
+.odl{border:1px solid var(--line);border-radius:8px;padding:2px 12px;margin:0 0 14px}
+.odl .odq{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:10px 0 2px}
+.odl label{display:flex;align-items:flex-start;gap:10px;padding:8px 0;min-height:44px;cursor:pointer}
+.odl label+label{border-top:1px solid var(--line2)}
+.odl input[type=checkbox]{margin-top:2px}
+.odl .odt{flex:1;display:grid;min-width:0}
+.odl .odt b{font-weight:500}
+.odl .odt small{font-size:13px;color:var(--ink3)}
+.odl .num{font-weight:600;white-space:nowrap}
+.odh{margin:0 0 10px;padding-left:18px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.odh b{color:var(--navy);font-weight:600}
+.odx{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 8px}
+.panel footer .btn:disabled{opacity:.5;cursor:default}
+.panel footer .odb{flex:1 1 160px}
+.gh .num.muted{color:var(--ink3);font-weight:600}
+.tag.tcard{background:#eef0f5;color:var(--ink2)}
+.tcn{margin-top:4px}
+.tcb{padding:12px 18px 16px}
+.mx tr.tcr td{color:var(--ink3);font-style:italic}
+.mx .tcm{font-weight:500;color:var(--ink3);font-size:11px}
+.cardsug{color:var(--blue)}
+.cardsug .lnk{font-size:13px;min-height:0}
 /* formularios y hojas */
 label.f{display:grid;gap:6px;margin:0 0 14px;font-size:13px;color:var(--ink2);font-weight:500}
 input,select,textarea{font-size:16px;background:#f7f8fb;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:46px;width:100%}
@@ -629,8 +652,9 @@ const ddCat = (name, ids) => { const n = norm(name); for (const [id, re] of DD_M
 const normLaw = l => { l = obj(l); return {css: l.css !== false, se: l.se !== false, isr: l.isr !== false, isrGr: l.isrGr !== false}; };
 const normPlan = p => ({id: p.id, name: str(p.name, 'Meta'), kind: KINDS[p.kind] ? p.kind : 'plan', amount: amtOrNull(p.amount), date: okDate(p.date) ? p.date : null, note: str(p.note), done: !!p.done, doneDate: okDate(p.doneDate) ? p.doneDate : null, real: amtOrNull(p.real)});
 function normAcc(a, old) {
-  const type = TYPES[a.type] ? a.type : 'corriente', card = type === 'tarjeta', cash = old && type === 'efectivo';
-  return {id: a.id, bank: old ? (cash ? '' : str(a.name, 'Cuenta')) : str(a.bank), name: old ? (cash ? str(a.name) : '') : str(a.name), type, last4: /^\d{1,4}$/.test(String(a.last4 ?? '')) ? String(a.last4) : '', open: a.open == null || a.open === '' ? null : r2(a.open), openDate: okDate(a.openDate) ? a.openDate : null, archived: !!a.archived, limit: card ? amtOrNull(a.limit) : null, cutDay: card ? okDay(a.cutDay) : null, dueDay: card ? okDay(a.dueDay) : null};
+  const type = TYPES[a.type] ? a.type : 'corriente', card = type === 'tarjeta', cash = old && type === 'efectivo', last4 = /^\d{1,4}$/.test(String(a.last4 ?? '')) ? String(a.last4) : '';
+  // alt4 (4.11): otros últimos 4 dígitos que reconocen la cuenta en las compras por correo (tarjeta adicional o reemplazada).
+  return {id: a.id, bank: old ? (cash ? '' : str(a.name, 'Cuenta')) : str(a.bank), name: old ? (cash ? str(a.name) : '') : str(a.name), type, last4, alt4: [...new Set(arr(a.alt4).map(String).filter(x => /^\d{4}$/.test(x) && x !== last4))].slice(0, 8), open: a.open == null || a.open === '' ? null : r2(a.open), openDate: okDate(a.openDate) ? a.openDate : null, archived: !!a.archived, limit: card ? amtOrNull(a.limit) : null, cutDay: card ? okDay(a.cutDay) : null, dueDay: card ? okDay(a.dueDay) : null};
 }
 function normCfg(c) {
   c = obj(c);
@@ -660,7 +684,7 @@ function normCfg(c) {
     }),
     plans: arr(c.plans).filter(p => idOk(p?.id)).map(normPlan),
     startKey: key(c.startKey),
-    merch: Object.fromEntries(Object.entries(obj(c.merch)).filter(([k, v]) => k && idOk(v) && ids.has(v))),
+    merch: Object.fromEntries(Object.entries(obj(c.merch)).filter(([k, v]) => k && idOk(v) && ids.has(v) && !genericMerch(k))), // sin descripciones genéricas (4.11)
     ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3, fold: [...new Set(arr(c.ui?.fold).filter(x => x === '?' || idOk(x)))].slice(0, 200), dis: [...new Set(arr(c.ui?.dis).filter(x => typeof x === 'string' && x && x.length <= 120))].slice(-150)},
   };
 }
@@ -852,12 +876,18 @@ function syncList(q, k, key, tpls, make, pre) {
 const incOf = (q, id) => q.inc.find(i => i.id === id);
 // Los pagos marcados "no se paga" en una quincena no cuentan en totales, pendientes ni proyecciones.
 const payable = q => q.exp.filter(e => !e.skip);
+// Compras con tarjeta (4.11, a pedido de Mundi: «solo el abono»): lo que se paga con una tarjeta de crédito sube su deuda y no
+// suma en Gastos, Restante ni «¿En qué se va?», porque ese dinero sale de tus cuentas con el abono a la tarjeta, que sí cuenta.
+// Se ven aparte, con su categoría. Los descuentos directos siempre cuentan.
+const onCard = e => !e.dd && isCard(accById(e.acc));
+const tplOnCard = t => !t.dd && isCard(accById(t.acc));
+const gasList = q => q.exp.filter(e => !e.skip && !onCard(e));
 function qStats(q) {
-  const ex = payable(q);
-  const ing = sum(q.inc, i => i.amount), gas = sum(ex, e => e.amount), paidL = ex.filter(e => e.done);
-  const paid = sum(paidL, e => e.amount), got = sum(q.inc.filter(i => i.done), i => i.amount);
+  const ex = payable(q), gl = ex.filter(e => !onCard(e)), cl = ex.filter(onCard);
+  const ing = sum(q.inc, i => i.amount), gas = sum(gl, e => e.amount), paid = sum(gl.filter(e => e.done), e => e.amount), got = sum(q.inc.filter(i => i.done), i => i.amount);
   const noAcc = q.inc.filter(i => !i.done && !accById(i.acc)).length + ex.filter(e => !e.done && !accById(e.acc)).length;
-  return {ing, gas, rest: r2(ing - gas), paid, pend: r2(gas - paid), nPaid: paidL.length, n: ex.length, nSkip: q.exp.length - ex.length, toGet: r2(ing - got), nGot: q.inc.filter(i => i.done).length, nInc: q.inc.length, noAcc};
+  // Los contadores (pagados, por pagar) incluyen las compras con tarjeta; los montos no. card: lo que se pagó con tarjeta.
+  return {ing, gas, rest: r2(ing - gas), paid, pend: r2(gas - paid), nPaid: ex.filter(e => e.done).length, n: ex.length, nSkip: q.exp.length - ex.length, toGet: r2(ing - got), nGot: q.inc.filter(i => i.done).length, nInc: q.inc.length, noAcc, card: sum(cl, e => e.amount), nCard: cl.length};
 }
 const hasData = k => !!S.qs[k] || !S.cfg.startKey || k >= S.cfg.startKey;
 const firstKey = () => { const cur = curQ(), lim = qAdd(cur, -24), s = S.cfg.startKey || cur; return s < lim ? lim : s; };
@@ -874,12 +904,15 @@ function balances() {
   for (const q of Object.values(S.qs)) applyFlows(q, add);
   return b;
 }
-// Cuánto quedará en cada cuenta al cierre de la quincena K, sumando lo pendiente hasta K.
+// Cuánto quedará en cada cuenta al cierre de la quincena K: el saldo de hoy más lo pendiente desde la quincena actual hasta K.
+// Lo que quedó sin marcar en quincenas que ya pasaron no se suma (4.11): puede que ya esté en tus saldos. Lo avisa
+// «movimientos sin marcar», donde se dice qué pasó con ellos (odSheet).
+const projFrom = () => { const c = curQ(), f = firstKey(); return f > c ? f : c; };
 function projectTo(K, b = balances()) {
   const rows = {};
   const mk = id => rows[id] ??= {id, now: id ? (b[id] ?? 0) : 0, inn: 0, out: 0};
   for (const a of liveAccs()) mk(a.id);
-  for (const k of qRange(firstKey(), K)) {
+  for (const k of qRange(projFrom(), K)) {
     const q = getQ(k);
     for (const i of q.inc) if (!i.done) { const r = mk(accById(i.acc) ? i.acc : ''); r.inn = r2(r.inn + i.amount); }
     for (const e of q.exp) if (!e.done && !e.skip) { const r = mk(accById(e.acc) ? e.acc : ''); r.out = r2(r.out + e.amount); if (e.to && accById(e.to)) { const t = mk(e.to); t.inn = r2(t.inn + e.amount); } }
@@ -935,6 +968,15 @@ function applyDD(q, inc, on, date) {
   }
   return {n, tot};
 }
+// ¿Lo aplicará solo un ingreso por recibir de esta quincena? Misma regla que applyDD: un ingreso fijo en la misma cuenta (uno aún
+// sin cuenta podría llegar a ella) o, si es descuento de ley, su propio ingreso.
+const ddAuto = (q, e) => q.inc.some(i => !i.done && !i.extra && (e.of ? e.of === i.id : !i.dec && (!accById(i.acc) || i.acc === e.acc)));
+function ddWhy(q, L) {
+  if (L.length > 1) return `${plural(L.length, 'descuento directo', 'descuentos directos')} (${money(sum(L, e => e.amount))}) ya no se aplicarán solos: el ingreso de su cuenta ya llegó o no hay uno por recibir. Márcalos en la lista cuando te los descuenten.`;
+  const e = L[0], a = accById(e.acc), par = e.of ? incOf(q, e.of) : null, got = a && q.inc.find(i => i.done && !i.extra && !i.dec && i.acc === e.acc);
+  const why = e.of ? (par?.done ? `ya recibiste ${incTitle(par)}` : 'su ingreso no está en esta quincena') : !a ? 'no tiene cuenta' : got ? `ya recibiste ${incTitle(got)} en ${aName(a)}` : `no hay un ingreso por recibir en ${aName(a)}`;
+  return `«${e.name}» (${money(e.amount)}) es descuento directo, pero no se aplicará solo: ${why}. Márcalo en la lista cuando te lo descuenten.`;
+}
 /* ---------- fechas límite ---------- */
 // Pagos pendientes con fecha límite, desde la quincena anterior hasta 3 quincenas adelante (lo más viejo sin marcar
 // ya lo avisa «movimientos sin marcar en quincenas anteriores»). Los descuentos directos no avisan: se aplican solos.
@@ -950,12 +992,28 @@ function dueList(within, all) {
   }
   return out.sort((a, b) => a.e.due < b.e.due ? -1 : a.e.due > b.e.due ? 1 : 0);
 }
+// ¿Es el pago de una tarjeta? (4.11) Lo dice su nombre: trae el banco de la tarjeta (palabras completas, sin «banco») y algo de la
+// tarjeta: su apodo o sus últimos 4 dígitos o, si el banco tiene una sola tarjeta, la marca o la palabra «tarjeta». Si el nombre
+// no señala una sola, no hay sugerencia. Sirve para proponer «abona a esa tarjeta» en un gasto fijo que no lo dice y para no
+// avisar de un pago de tarjeta que sí está programado.
+const CARD_W = ['tarjeta', 'tarjetas', 'tdc', 'tc', 'visa', 'master', 'mastercard', 'amex'];
+const wordSet = s => { const o = new Set(norm(s).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)); if (o.has('mastercard')) o.add('master'); if (o.has('master')) o.add('mastercard'); if (o.has('american') && o.has('express')) o.add('amex'); return o; };
+function cardByName(name, payAcc) {
+  const w = wordSet(name); if (!w.size) return null;
+  const bankOk = a => { const b = [...wordSet(a.bank)].filter(x => !['banco', 'bank', 'de', 'del', 'la', 'el'].includes(x)); return b.length > 0 && b.every(x => w.has(x)); };
+  const hit = liveAccs().filter(a => isCard(a) && a.bank && a.id !== payAcc && bankOk(a)); if (!hit.length) return null;
+  const mine = hit.filter(a => [...wordSet(a.name)].some(x => x.length >= 3 && !['tarjeta', 'card', 'credito', 'del'].includes(x) && w.has(x)) || (a.last4 && w.has(a.last4)));
+  return mine.length === 1 ? mine[0] : !mine.length && hit.length === 1 && CARD_W.some(x => w.has(x)) ? hit[0] : null;
+}
+// Gastos fijos que parecen el pago de una tarjeta pero no dicen que abonan a ella (la deuda no bajaría al pagarlos).
+const cardTplHints = () => S.cfg.expenses.filter(t => !ended(t) && !t.dd && !t.to && (t.a1 > 0 || t.a2 > 0)).map(t => ({t, c: cardByName(t.name, t.acc)})).filter(x => x.c);
 // Tarjetas con día de pago y deuda registrada que no tienen un pago (abono) en las quincenas cercanas: el aviso es de la tarjeta.
+// Desde 4.11 también cuenta como su pago un gasto que por su nombre es el de esa tarjeta, aunque no diga que abona a ella.
 function cardDueList(within, all) {
   const out = [], cur = curQ(), b = balances();
   for (const a of liveAccs()) {
     if (!isCard(a) || !a.dueDay || a.open === null || b[a.id] >= 0) continue;
-    if (qRange(qAdd(cur, -1), qAdd(cur, 2)).some(k => hasData(k) && getQ(k).exp.some(e => e.to === a.id))) continue;
+    if (qRange(qAdd(cur, -1), qAdd(cur, 2)).some(k => hasData(k) && getQ(k).exp.some(e => e.to === a.id || (!e.to && !e.dd && !e.skip && cardByName(e.name, e.acc) === a)))) continue;
     const due = nextDay(a.dueDay, today()), d = daysTo(due);
     if ((within == null || d <= within) && (all || !isDis(disKey.card({a, due})))) out.push({a, due, d, debt: r2(-b[a.id])});
   }
@@ -970,8 +1028,9 @@ function alerts(all) {
   for (const x of inList()) a.push({t: inLine(x), a: 'in-open', id: x.id, l: inMoney(x) ? 'Revisar' : 'Ver', key: `in|${x.id}`});
   for (const x of dueList(w, true)) a.push({t: `${x.e.name} · ${money(x.e.amount)}: ${dueWhen(x.e.due)}`, a: 'due-edit', k: x.k, id: x.e.id, l: 'Ver', key: disKey.due(x.k, x.e)});
   for (const c of cardDueList(w, true)) a.push({t: `Pago de ${aName(c.a)}: ${dueWhen(c.due)} · debes ${money(c.debt)}`, a: 'card-pay', id: c.a.id, l: 'Abonar', key: disKey.card(c)});
+  for (const {t, c} of cardTplHints()) a.push({t: `«${t.name}» parece el pago de ${aName(c)}, pero no abona a esa tarjeta: al pagarlo no baja lo que debes`, a: 'card-link', id: t.id, v: c.id, l: 'Corregir', key: `clink|${t.id}|${c.id}`});
   const od = overdueList();
-  if (od.length) { const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1]; a.push({t: `${plural(n, 'movimiento', 'movimientos')} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}`, a: 'qgo', k: last.k, l: 'Revisar', key: `od|${last.k}|${n}`}); }
+  if (od.length) { const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1]; a.push({t: `${plural(n, 'movimiento', 'movimientos')} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}`, a: 'qgo', k: last.k, l: 'Revisar', key: `od2|${last.k}|${n}`}); }
   const nb = liveAccs().filter(x => x.open === null).length;
   if (nb) a.push({t: `Falta el saldo de hoy de ${plural(nb, 'cuenta', 'cuentas')}`, a: 'setup-bal', l: 'Ingresar', key: `bal|${nb}`});
   const na = S.cfg.incomes.filter(t => !ended(t) && !accById(t.acc)).length + S.cfg.expenses.filter(t => !ended(t) && !accById(t.acc)).length;
@@ -1170,7 +1229,7 @@ function bankValue(f, name, p) {
   if (!br.ok) { formErr(p, br.msg); return {ok: false}; }
   const nm = br.bank;
   if (ov && Number.isNaN(open)) { formErr(p, 'El saldo de la cuenta nueva no es un número válido.'); return {ok: false}; }
-  return {ok: true, id: null, create: {id: nid('a'), bank: nm, name: '', type: f[name + '_type'].value === 'corriente' ? 'corriente' : 'ahorros', last4: '', open, openDate: open === null ? null : today(), archived: false, limit: null, cutDay: null, dueDay: null}};
+  return {ok: true, id: null, create: {id: nid('a'), bank: nm, name: '', type: f[name + '_type'].value === 'corriente' ? 'corriente' : 'ahorros', last4: '', alt4: [], open, openDate: open === null ? null : today(), archived: false, limit: null, cutDay: null, dueDay: null}};
 }
 
 /* ---------- vistas ---------- */
@@ -1178,6 +1237,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.11', '2026-12-16', 'Lo que quedó sin marcar en quincenas pasadas ya no cuenta en tus saldos al cierre, y puedes decir si ya está en tu saldo o no se hizo. Las compras con tarjeta no suman en Gastos ni en el Restante: cuenta el abono. Reconozco el pago de una tarjeta por su nombre, una cuenta puede tener varios últimos 4 dígitos, los débitos genéricos (ACH, transferencia) no aprenden categoría y los descuentos directos que ya no se aplican solos pasan a Por pagar.'],
   ['4.10', '2026-12-16', '«Después de pagar todo» muestra solo las cuentas donde recibes ingresos, sin tarjetas, con el total más pequeño.'],
   ['4.9', '2026-12-16', '«Después de pagar todo»: la tarjeta de la quincena muestra cuánto te quedaría en las cuentas desde las que pagas, y cambia con tus saldos.'],
   ['4.8', '2026-12-15', 'El aviso de movimientos sin marcar ya no aparece en todas las quincenas: en la Quincena solo sale en la que tiene esos movimientos, y en Inicio se puede descartar con ×.'],
@@ -1288,6 +1348,7 @@ function statCard(k, q, detail) {
     <p class="muted" style="margin-top:10px">Restante${k === cur ? ` · próximo pago el ${esc(qLabel(nxt))}${dd > 0 ? ` (en ${plural(dd, 'día', 'días')})` : ''}` : ''}</p>
     <p class="big num${st.rest < 0 ? ' neg' : ''}">${money(st.rest)}</p>
     <p class="eq">Ingresos <b class="num">${money(st.ing)}</b> − Gastos <b class="num">${money(st.gas)}</b></p>
+    ${st.card ? `<p class="note tcn">Compras con tarjeta: <b class="num">${money(st.card)}</b>. No suman aquí: las pagas con el abono a la tarjeta.</p>` : ''}
     <div class="kpis"><div><b class="g">${st.nPaid}</b><span>Pagados</span></div><div><b class="o">${st.n - st.nPaid}</b><span>Por pagar</span></div><div><b class="bl">${st.nGot}/${st.nInc}</b><span>Recibidos</span></div><div><b class="${st.noAcc ? 'r' : ''}">${st.noAcc}</b><span>Sin cuenta</span></div></div>
     <div class="rail" role="img" aria-label="Pagado ${money(st.paid)}, por pagar ${money(st.pend)}, ${free >= 0 ? 'libre ' + money(free) : 'faltan ' + money(-free)}"><span class="s-paid" style="width:${w(st.paid)}"></span><span class="s-pend" style="width:${w(st.pend)}"></span>${free < 0 ? `<span class="tick" style="left:${w(st.ing)}" title="Hasta aquí alcanzan los ingresos"></span>` : ''}</div>
     <ul class="legend"><li><i class="k-paid"></i>Pagado<b class="num">${money(st.paid)}</b></li><li><i class="k-pend"></i>Por pagar<b class="num">${money(st.pend)}</b></li><li><i class="k-free"></i>${free >= 0 ? 'Libre' : 'Faltan'}<b class="num${free < 0 ? ' neg' : ''}">${money(Math.abs(free))}</b></li>${st.toGet > 0 ? `<li><i class="k-in"></i>Por recibir<b class="num">${money(st.toGet)}</b></li>` : ''}</ul>
@@ -1302,8 +1363,10 @@ function viewInicio() {
   if (!hasData(k)) return noData(k);
   const q = getQ(k), cur = curQ(), b = balances(), p = projectTo(k, b);
   LOW = k < cur ? new Set() : new Set(lowBanks(k, p).map(x => x.a.id));
-  const pend = byDue(q.exp.filter(e => !e.done && !e.skip && !e.dd)), toGet = q.inc.filter(i => !i.done);
-  const ddp = q.exp.filter(e => !e.done && !e.skip && e.dd);
+  // Descuentos directos pendientes (4.11): los que aplicará solo un ingreso por recibir de esta quincena se resumen abajo; los
+  // demás (su ingreso ya llegó, no hay uno en su cuenta o no tienen cuenta) van en Por pagar para marcarlos a mano.
+  const ddp = q.exp.filter(e => !e.done && !e.skip && e.dd), ddA = ddp.filter(e => ddAuto(q, e)), ddM = ddp.filter(e => !ddA.includes(e));
+  const pend = byDue(q.exp.filter(e => !e.done && !e.skip && (!e.dd || ddM.includes(e)))), toGet = q.inc.filter(i => !i.done);
   const accs = liveAccs();
   const tiles = [
     ['inc-new', 'cash', 'bl', 'Ingreso extra', 'Bono, vacaciones o décimo'],
@@ -1319,7 +1382,7 @@ function viewInicio() {
     <section class="blk">${qNavLabel(k)}${statCard(k, q)}</section>
     ${dueBlock()}
     ${toGet.length ? `<section class="blk">${lbl('Por recibir', `<b class="num bl">${money(sum(toGet, i => i.amount))}</b>`)}<div class="card"><ul class="list">${toGet.map(i => incRow(q, i)).join('')}</ul></div></section>` : ''}
-    <section class="blk">${lbl('Por pagar', '<button type="button" class="more" data-a="nav" data-v="quincena">Ver todos</button>')}<div class="card">${pend.length ? `<ul class="list">${pend.slice(0, 6).map(e => expRow(q, e, k)).join('')}</ul>${pend.length > 6 ? `<button type="button" class="addrow" data-a="nav" data-v="quincena">Ver los ${pend.length - 6} pagos restantes</button>` : ''}` : '<p class="empty">No hay pagos pendientes.</p>'}${ddp.length ? `<p class="ddnote" style="padding-bottom:12px">Descuentos directos por aplicar: ${money(sum(ddp, e => e.amount))}. Se aplican solos al recibir tu quincena.</p>` : ''}</div></section>
+    <section class="blk">${lbl('Por pagar', '<button type="button" class="more" data-a="nav" data-v="quincena">Ver todos</button>')}<div class="card">${pend.length ? `<ul class="list">${pend.slice(0, 6).map(e => expRow(q, e, k)).join('')}</ul>${pend.length > 6 ? `<button type="button" class="addrow" data-a="nav" data-v="quincena">Ver los ${pend.length - 6} pagos restantes</button>` : ''}` : '<p class="empty">No hay pagos pendientes.</p>'}${ddA.length ? `<p class="ddnote" style="padding-bottom:${ddM.length ? 4 : 12}px">Descuentos directos por aplicar: ${money(sum(ddA, e => e.amount))}. Se aplican solos al recibir tu quincena.</p>` : ''}${ddM.length ? `<p class="ddnote" style="padding-bottom:12px">${esc(ddWhy(q, ddM))}</p>` : ''}</div></section>
     <button type="button" class="cta" data-a="exp-new" style="margin-bottom:10px">${IC.plus}Nuevo gasto</button>
     <button type="button" class="cta2" data-a="in-paste">${IC.mail}Pegar correo de una compra</button>
   </div><div>
@@ -1395,14 +1458,16 @@ function expenseSection(q, k) {
   if (g === 'cat') groups = S.cfg.cats.map(c => ({id: 'c:' + c.id, cat: c.id, name: c.name, items: list.filter(e => e.cat === c.id)})).concat([{id: 'c:?', name: 'Sin categoría', items: list.filter(e => !catById(e.cat))}]).filter(x => x.items.length);
   else groups = [...S.cfg.accounts.slice().sort(accSort).map(a => ({id: 'a:' + a.id, name: aName(a), items: list.filter(e => e.acc === a.id)})), {id: 'a:', name: 'Sin cuenta', items: list.filter(e => !accById(e.acc))}].filter(x => x.items.length);
   const seg = (name, cur, items) => `<div class="seg" role="group" aria-label="${name}">${items.map(([v, l, n]) => `<button type="button" data-a="${name === 'Filtrar' ? 'flt' : 'grp'}" data-v="${v}" aria-pressed="${cur === v}">${l}${n != null ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
-  return `<section class="blk">${lbl('Gastos', `<b class="num">${money(sum(payable(q), e => e.amount))}</b>`)}
+  return `<section class="blk">${lbl('Gastos', `<b class="num">${money(sum(gasList(q), e => e.amount))}</b>`)}
   <div class="tools">${seg('Filtrar', f, [['all', 'Todos', cnt.all], ['pend', 'Por pagar', cnt.pend], ['done', 'Pagados', cnt.done]])}${seg('Agrupar', g, [['cat', 'Categoría'], ['acc', 'Cuenta']])}</div>
   <button type="button" class="cta" data-a="exp-new">${IC.plus}Nuevo gasto</button>
   ${groups.map(gr => groupHtml(q, gr, k)).join('') || `<p class="empty">${f === 'pend' ? 'Todo está pagado en esta quincena.' : 'No hay gastos que mostrar.'}</p>`}</section>`;
 }
 function groupHtml(q, gr, k) {
   const act = gr.items.filter(e => !e.skip), nMv = gr.items.filter(e => e.mv).length, nSk = gr.items.length - act.length - nMv, done = act.filter(e => e.done).length, closed = !!S.collapsed[gr.id];
-  return `<div class="card grp${closed ? ' closed' : ''}" data-gid="${esc(gr.id)}"><button type="button" class="gh" data-a="grp-tog" data-id="${esc(gr.id)}" aria-expanded="${!closed}"><span class="car"></span><b>${esc(gr.name)}</b><small>${gr.items.length ? `${done} de ${act.length}${nSk ? ` · <span class="nw">${nSk === 1 ? '1 no se paga' : nSk + ' no se pagan'}</span>` : ''}${nMv ? ` · <span class="nw">${nMv === 1 ? '1 pasó a otra quincena' : nMv + ' pasaron a otra quincena'}</span>` : ''}` : 'vacía'}</small><span class="num">${money(sum(act, e => e.amount))}</span></button>${closed || !gr.items.length ? '' : `<ul class="list">${gr.items.map(e => expRow(q, e, k)).join('')}</ul>`}</div>`;
+  // Las compras con tarjeta no suman en el total del grupo; si todo el grupo es con tarjeta (la tarjeta misma), se ve su total en gris.
+  const crd = act.filter(onCard), allc = crd.length > 0 && crd.length === act.length, ctot = sum(crd, e => e.amount);
+  return `<div class="card grp${closed ? ' closed' : ''}" data-gid="${esc(gr.id)}"><button type="button" class="gh" data-a="grp-tog" data-id="${esc(gr.id)}" aria-expanded="${!closed}"><span class="car"></span><b>${esc(gr.name)}</b><small>${gr.items.length ? `${done} de ${act.length}${nSk ? ` · <span class="nw">${nSk === 1 ? '1 no se paga' : nSk + ' no se pagan'}</span>` : ''}${nMv ? ` · <span class="nw">${nMv === 1 ? '1 pasó a otra quincena' : nMv + ' pasaron a otra quincena'}</span>` : ''}${crd.length ? ` · <span class="nw">${allc ? 'con tarjeta: no suma en Gastos' : money(ctot) + ' con tarjeta no suma'}</span>` : ''}` : 'vacía'}</small><span class="num${allc ? ' muted' : ''}">${money(allc ? ctot : sum(act.filter(e => !onCard(e)), e => e.amount))}</span></button>${closed || !gr.items.length ? '' : `<ul class="list">${gr.items.map(e => expRow(q, e, k)).join('')}</ul>`}</div>`;
 }
 // Aviso dentro del recuadro principal de la quincena: cuentas que no alcanzan (o tarjetas que pasan su límite) y pagos sin cuenta.
 // «Ver pagos de…»: abre la quincena agrupada por cuenta, con lo por pagar, y baja hasta la cuenta que no alcanza
@@ -1442,6 +1507,7 @@ function expRow(q, e, k, o = {}) {
   const isDD = e.dd, meta = [], to = accById(e.to);
   if (e.due && !e.done) meta.push(dueTag(e.due));
   if (isDD) meta.push('<span class="tag">Desc. directo</span>');
+  if (!e.skip && onCard(e)) meta.push('<span class="tag tcard">Con tarjeta</span>');
   if (o.due && k !== S.sel) meta.push('quincena del ' + esc(qLabel(k)));
   if (e.mvFrom) meta.push('viene de ' + esc(qWord(e.mvFrom)));
   if (S.group === 'acc' || S.view === 'inicio') meta.push(esc(catName(e.cat)));
@@ -1458,10 +1524,12 @@ function expRow(q, e, k, o = {}) {
   return `<li class="it${e.done ? ' done' : ''}${pick ? ' pk' : ''}${e.mvFrom ? ' mvd' : ''}"><button type="button" class="chk${e.done ? ' on' : ''}" data-a="exp-tog" data-id="${esc(e.id)}"${dk} aria-pressed="${e.done}" aria-label="${e.done ? (isDD ? 'Marcar como no aplicado' : 'Marcar como pendiente') : (isDD ? 'Marcar como aplicado' : 'Marcar como pagado')}: ${esc(e.name)}"><i></i></button><button type="button" class="nm" data-a="exp-edit" data-id="${esc(e.id)}"${dk}><b>${esc(e.name)}</b><small>${pick || grpAcc ? '' : accMeta(e.acc, !e.done, meta.length, pre)}${meta.join(' · ')}</small></button>${chip}<span class="amt num">${money(e.amount)}</span></li>`;
 }
 function catBreakdown(q) {
-  const ex = payable(q), tot = sum(ex, e => e.amount); if (!tot) return '';
-  const rows = S.cfg.cats.map(c => ({c, v: sum(ex.filter(e => e.cat === c.id), e => e.amount)})).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
-  const max = rows[0].v, pc = v => Math.round(v / tot * 100);
-  return `<section class="blk">${lbl('¿En qué se va?')}<div class="card"><p style="padding:16px 18px 0;font-weight:600;color:var(--navy)">${esc(rows.length > 1 ? `Lo que más pesa: ${rows[0].c.name}, el ${pc(rows[0].v)}% de los gastos` : `${rows[0].c.name}: todo el gasto de la quincena`)}</p><div class="bars">${rows.map(r => `<div class="bar"><span>${esc(r.c.name)}</span><span class="bt"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="bv num">${money(r.v)}</span><span class="bp num">${pc(r.v)}%</span></div>`).join('')}</div></div></section>`;
+  const ex = gasList(q), tot = sum(ex, e => e.amount), cl = payable(q).filter(onCard), ct = sum(cl, e => e.amount); if (!tot && !ct) return '';
+  const byCat = L => S.cfg.cats.map(c => ({c, v: sum(L.filter(e => e.cat === c.id), e => e.amount)})).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+  const rows = byCat(ex), max = rows[0]?.v || 1, pc = v => Math.round(v / tot * 100), cr = byCat(cl);
+  const head = rows.length ? `<p style="padding:16px 18px 0;font-weight:600;color:var(--navy)">${esc(rows.length > 1 ? `Lo que más pesa: ${rows[0].c.name}, el ${pc(rows[0].v)}% de los gastos` : `${rows[0].c.name}: todo el gasto de la quincena`)}</p><div class="bars">${rows.map(r => `<div class="bar"><span>${esc(r.c.name)}</span><span class="bt"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="bv num">${money(r.v)}</span><span class="bp num">${pc(r.v)}%</span></div>`).join('')}</div>` : '';
+  const card = ct ? `<p class="ddnote tcb">Con tarjeta, aparte: <b class="num">${money(ct)}</b>${cr.length ? ` (${esc(cr.map(r => `${r.c.name} ${money(r.v)}`).join(', '))})` : ''}. No suman: las pagas con el abono a la tarjeta.</p>` : '';
+  return `<section class="blk">${lbl('¿En qué se va?')}<div class="card">${head}${card}</div></section>`;
 }
 function setupCard() {
   const c = S.cfg; if (c.ui.hideSetup) return '';
@@ -1482,11 +1550,80 @@ function overdueBanner(k) {
   const od = overdueList(); if (!od.length) return '';
   if (k) {
     const x = od.find(o => o.k === k); if (!x) return '';
-    return `<div class="alert"><span>${x.n === 1 ? 'Hay 1 movimiento' : `Hay ${x.n} movimientos`} sin marcar en esta quincena.</span></div>`;
+    return `<div class="alert"><span>${x.n === 1 ? 'Hay 1 movimiento' : `Hay ${x.n} movimientos`} sin marcar en esta quincena.</span><button type="button" class="btn sm" data-a="od-open" data-k="${esc(k)}">Resolver</button></div>`;
   }
-  const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1], key = `od|${last.k}|${n}`;
+  const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1], key = `od2|${last.k}|${n}`; // od2 (4.11): los descartados antes vuelven una vez, ahora con opciones para resolverlos
   if (isDis(key)) return '';
-  return `<div class="alert"><span>${n === 1 ? 'Hay 1 movimiento' : `Hay ${n} movimientos`} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}.</span><button type="button" class="btn sm" data-a="qgo" data-k="${esc(last.k)}">Revisar</button><button type="button" class="icbtn adis" data-a="alert-dis" data-v="${esc(key)}" aria-label="Descartar este aviso" title="Descartar este aviso">${IC.x}</button></div>`;
+  return `<div class="alert"><span>${n === 1 ? 'Hay 1 movimiento' : `Hay ${n} movimientos`} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}.</span><button type="button" class="btn sm" data-a="qgo" data-k="${esc(last.k)}">Revisar</button><button type="button" class="icbtn adis" data-a="od-open" aria-label="Resolver o descartar este aviso" title="Resolver o descartar este aviso">${IC.x}</button></div>`;
+}
+/* ---------- movimientos sin marcar de quincenas pasadas (4.11, a pedido de Mundi) ---------- */
+// Ya no cuentan en las proyecciones. Al tocar × (o «Resolver») se dice qué pasó con ellos: «Ya están en mi saldo» los marca
+// hechos en una fecha anterior al saldo inicial de su cuenta (así balances() no los suma y los saldos no cambian), «No se
+// hicieron» deja los pagos en «No se paga» y quita los ingresos de su quincena (con sus descuentos de ley pendientes, como
+// delInc), y «Solo ocultar el aviso» lo descarta como antes.
+function odItems(only) {
+  const out = [];
+  for (const {k} of overdueList()) {
+    if (only && k !== only) continue;
+    const q = getQ(k);
+    for (const i of q.inc) if (!i.done) out.push({k, inc: true, x: i});
+    for (const e of q.exp) if (!e.done && !e.skip) out.push({k, inc: false, x: e});
+  }
+  return out;
+}
+// Fecha de «ya estaba en el saldo»: la de su quincena o, si el saldo inicial de alguna de sus cuentas es de ese día o de antes,
+// el día anterior a ese saldo.
+function preDate(k, ...ids) {
+  let d = qDate(k);
+  for (const id of ids) { const a = accById(id); if (a?.openDate && a.openDate <= d) d = addDays(a.openDate, -1); }
+  return d;
+}
+function odSheet(only) {
+  const L = odItems(only);
+  if (!L.length) { render(); return toast('Ya no hay movimientos sin marcar'); }
+  const ks = [...new Set(L.map(x => x.k))], od = overdueList(), key = only ? null : `od2|${od[od.length - 1].k}|${od.reduce((s, x) => s + x.n, 0)}`;
+  const row = (x, i) => {
+    const it = x.x, a = accById(it.acc), to = !x.inc && accById(it.to);
+    const what = x.inc ? 'Ingreso' : it.dd ? 'Desc. directo' : to ? (isCard(to) ? 'Abono a ' : 'Hacia ') + aName(to) : catName(it.cat);
+    return `<label><input type="checkbox" name="od" value="${i}" checked><span class="odt"><b>${esc(x.inc ? incTitle(it) : it.name)}</b><small>${esc(what)} · ${esc(a ? aName(a) : 'sin cuenta')}</small></span><span class="num${x.inc ? ' bl' : ''}">${x.inc ? '+' : ''}${money(it.amount)}</span></label>`;
+  };
+  const list = ks.map(k => `${ks.length > 1 ? `<p class="odq">${esc(qName(k))}</p>` : ''}${L.map((x, i) => x.k === k ? row(x, i) : '').join('')}`).join('');
+  sheet(L.length === 1 ? 'Movimiento sin marcar' : `${L.length} movimientos sin marcar`, `<p class="eq" style="margin-bottom:10px">Son de ${ks.length === 1 ? esc(qWord(ks[0])) : 'quincenas que ya pasaron'} y siguen sin marcar. Ya no cuentan en tus saldos al cierre ni en «Después de pagar todo». ¿Qué pasó con ellos?</p>
+    <ul class="odh"><li><b>Ya están en mi saldo:</b> los marco como hechos antes de la fecha de tu saldo inicial, así tus saldos no cambian.</li><li><b>No se hicieron:</b> los pagos quedan como «No se paga» y los ingresos salen de su quincena.</li></ul>
+    <p class="help" style="margin:0 0 8px">Se aplica a los marcados: desmarca los que no van.</p>
+    <div class="odl">${list}</div>
+    <p class="odx"><button type="button" class="lnk" data-x="go">Revisar uno por uno</button>${key ? '<button type="button" class="lnk" data-x="hide">Solo ocultar el aviso</button>' : ''}</p>`,
+    `<button type="button" class="btn odb" data-x="none">No se hicieron</button><button type="button" class="btn pri odb" data-x="pre">Ya están en mi saldo</button>`, p => {
+      const sel = () => $$('input[name=od]:checked', p).map(c => L[Number(c.value)]);
+      p.addEventListener('change', () => { const n = sel().length; $$('[data-x=pre],[data-x=none]', p).forEach(b => { b.disabled = !n; }); });
+      p.addEventListener('click', ev => {
+        const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return;
+        if (x === 'hide') { closeSheet(); return dismissAlert(key); }
+        if (x === 'go') { closeSheet(); S.sel = only || ks[ks.length - 1]; go('quincena'); return W.scrollTo(0, 0); }
+        const s = sel(); if (!s.length) return;
+        closeSheet(); odApply(s, x);
+      });
+    });
+}
+function odApply(L, how) {
+  change([...new Set(L.map(x => x.k))], () => {
+    const n = {pre: 0, skip: 0, inc: 0};
+    for (const x of L) {
+      const q = ensureQ(x.k);
+      if (x.inc) {
+        const i = incOf(q, x.x.id); if (!i || i.done) continue;
+        if (how === 'pre') { Object.assign(i, {done: true, date: preDate(x.k, i.acc), at: stamp()}); n.pre++; continue; }
+        if (i.tpl && !q.removed.includes(i.id)) q.removed.push(i.id);
+        q.inc = q.inc.filter(y => y !== i); q.exp = q.exp.filter(e => e.of !== i.id || e.done); n.inc++;
+      } else {
+        const e = q.exp.find(y => y.id === x.x.id); if (!e || e.done || e.skip) continue;
+        if (how === 'pre') { Object.assign(e, {done: true, date: preDate(x.k, e.acc, e.to), at: stamp(), auto: false}); n.pre++; }
+        else { Object.assign(e, {skip: true, why: 'No se hizo', mv: null}); n.skip++; }
+      }
+    }
+    return n;
+  }, n => how === 'pre' ? `${plural(n.pre, 'movimiento marcado', 'movimientos marcados')} como ya en tu saldo: tus saldos no cambian`
+    : [n.skip ? plural(n.skip, 'pago quedó', 'pagos quedaron') + ' como «No se paga»' : '', n.inc ? plural(n.inc, 'ingreso salió', 'ingresos salieron') + ' de su quincena' : ''].filter(Boolean).join(' y ') || 'No había nada que cambiar');
 }
 
 // --- Cuentas ---
@@ -1550,14 +1687,14 @@ function viewPlan() {
 function matrix(cols, cur) {
   const qs = cols.map(k => hasData(k) ? getQ(k) : null), rows = new Map(), inc = new Map();
   // sk: {lab, tip} para pagos que no cuentan en esa quincena ("no se paga" o "pasó al …").
-  const put = (map, name, extra, k, v, done, sk) => { const key = norm(name); let r = map.get(key); if (!r) { r = {name, ...extra, cells: {}}; map.set(key, r); } const c = r.cells[k] ??= {v: 0, done: true, n: 0, sk: null}; if (sk) { c.sk ||= sk; return; } c.n++; c.v = r2(c.v + v); c.done = c.done && done; };
-  qs.forEach(q => { if (!q) return; q.exp.forEach(e => put(rows, e.name, {cat: e.cat}, q.key, e.amount, e.done, !e.skip ? null : e.mv ? {lab: 'pasó al ' + qLabel(e.mv), tip: 'Se pasó a ' + qWord(e.mv)} : {lab: 'no se paga', tip: e.why || 'No se paga'})); q.inc.forEach(i => put(inc, incTitle(i), {}, q.key, i.amount, i.done)); });
+  const put = (map, name, extra, k, v, done, sk) => { const key = norm(name) + (extra.card ? '|t' : ''); let r = map.get(key); if (!r) { r = {name, ...extra, cells: {}}; map.set(key, r); } const c = r.cells[k] ??= {v: 0, done: true, n: 0, sk: null}; if (sk) { c.sk ||= sk; return; } c.n++; c.v = r2(c.v + v); c.done = c.done && done; };
+  qs.forEach(q => { if (!q) return; q.exp.forEach(e => put(rows, e.name, {cat: e.cat, card: !e.skip && onCard(e)}, q.key, e.amount, e.done, !e.skip ? null : e.mv ? {lab: 'pasó al ' + qLabel(e.mv), tip: 'Se pasó a ' + qWord(e.mv)} : {lab: 'no se paga', tip: e.why || 'No se paga'})); q.inc.forEach(i => put(inc, incTitle(i), {}, q.key, i.amount, i.done)); });
   const cell = (r, k) => { const c = r.cells[k]; return !c ? '<td></td>' : !c.n ? `<td class="sk" title="${esc(c.sk.tip)}">${esc(c.sk.lab)}</td>` : `<td class="${c.done ? 'pd' : ''}">${NF.format(c.v)}</td>`; };
   const order = S.cfg.cats.map(c => c.id), all = [...rows.values()];
   let body = '';
   const cids = [], fold = new Set(S.cfg.ui.fold);
   // Subtotal de una categoría en una quincena: lo que cuenta (sin «no se paga» ni lo pasado a otra quincena), como «Total gastos».
-  const subCell = (rs, k) => { const cs = rs.map(r => r.cells[k]).filter(c => c?.n); if (!cs.length) return '<td></td>'; return `<td class="${cs.every(c => c.done) ? 'pd' : ''}">${NF.format(r2(sum(cs, c => c.v)))}</td>`; };
+  const subCell = (rs, k) => { const cs = rs.filter(r => !r.card).map(r => r.cells[k]).filter(c => c?.n); if (!cs.length) return '<td></td>'; return `<td class="${cs.every(c => c.done) ? 'pd' : ''}">${NF.format(r2(sum(cs, c => c.v)))}</td>`; };
   for (const cid of [...order, '?']) {
     const rs = all.filter(r => cid === '?' ? !order.includes(r.cat) : r.cat === cid);
     if (!rs.length) continue;
@@ -1565,7 +1702,7 @@ function matrix(cols, cur) {
     const shut = fold.has(cid), name = cid === '?' ? 'Sin categoría' : catName(cid);
     const btn = `<button type="button" class="fold" data-a="plan-fold" data-c="${esc(cid)}" aria-expanded="${!shut}" title="${shut ? 'Expandir' : 'Contraer'}">${IC.down}<span>${esc(name)}</span>${shut ? `<small aria-label="${esc(plural(rs.length, 'gasto', 'gastos'))}">${rs.length}</small>` : ''}</button>`;
     body += shut ? `<tr class="cat shut"><th>${btn}</th>${cols.map(k => subCell(rs, k)).join('')}</tr>`
-      : `<tr class="cat"><th colspan="${cols.length + 1}">${btn}</th></tr>` + rs.map(r => `<tr><th>${esc(r.name)}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('');
+      : `<tr class="cat"><th colspan="${cols.length + 1}">${btn}</th></tr>` + rs.map(r => `<tr${r.card ? ' class="tcr"' : ''}><th>${esc(r.name)}${r.card ? ' <small class="tcm" title="Con tarjeta: no suma en Total gastos (lo cubre el abono a la tarjeta)">con tarjeta</small>' : ''}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('');
   }
   const st = qs.map(q => q ? qStats(q) : null), b = balances(), known = liveAccs().filter(a => a.open !== null && !isCard(a));
   const sal = known.length ? cols.map(k => k >= cur ? (p => sum(known, a => p[a.id]?.end || 0))(projectTo(k, b)) : null) : null;
@@ -1633,13 +1770,14 @@ function histList() {
 
 // --- Ajustes ---
 // Total de un grupo de gastos fijos: cada línea cuenta en la quincena en que se cobra (el 15, el 30 o ambas); las terminadas no suman.
-const catTot = items => { let q1 = 0, q2 = 0; for (const t of items) { if (ended(t)) continue; if (t.sched !== 'q2') q1 += Number(t.a1) || 0; if (t.sched !== 'q1') q2 += Number(t.a2) || 0; } return {q1: r2(q1), q2: r2(q2), mes: r2(q1 + q2)}; };
+const catTot = items => { let q1 = 0, q2 = 0; for (const t of items) { if (ended(t) || tplOnCard(t)) continue; if (t.sched !== 'q2') q1 += Number(t.a1) || 0; if (t.sched !== 'q1') q2 += Number(t.a2) || 0; } return {q1: r2(q1), q2: r2(q2), mes: r2(q1 + q2)}; };
 const tplDueTxt = t => { const ds = [...new Set([t.sched !== 'q2' ? tplDueDay(t, 1) : null, t.sched !== 'q1' ? tplDueDay(t, 2) : null].filter(Boolean))]; return ds.length ? ` · vence el ${ds.join(' y el ')}` : ''; };
 function accInfo(a) {
   const card = isCard(a), x = a.name || card ? [esc(TYPES[a.type])] : [];
   if (card && a.limit) x.push('límite ' + money(a.limit));
   if (card && a.cutDay) x.push('corte el ' + a.cutDay);
   if (card && a.dueDay) x.push('paga el ' + a.dueDay);
+  if (a.alt4?.length) x.push('también ' + a.alt4.map(d => '···' + d).join(', '));
   if (a.archived) x.push('archivada');
   x.push(a.open === null ? `<span class="w">sin ${card ? 'deuda' : 'saldo'} inicial</span>` : `${card ? 'deuda' : 'saldo'} inicial ${money(card ? -a.open : a.open)} del ${esc(fdate(a.openDate, true))}`);
   return x.join(' · ');
@@ -1667,7 +1805,7 @@ function viewAjustes() {
     return `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-inc" data-id="${esc(t.id)}"><b>${accById(t.acc) ? esc(accName(t.acc)) : '<span class="r">Elige la cuenta</span>'}</b><small>${t.name ? esc(t.name) + ' · ' : ''}${esc(schedText(t))}</small>${extra}</button><span class="amt num bl">${tplAmtText(sal ? {...t, a1: r2(t.a1 + t.g1), a2: r2(t.a2 + t.g2)} : t)}</span></li>`;
   }).join('');
   const lawRow = (t, showCat) => `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-inc" data-id="${esc(t.law.inc)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : '<span class="tag">Desc. directo</span> · '}<span class="tag">Calculado</span> · ${esc(schedText(t))} · de ${esc(incTitle(realInc(t.law.inc) || {}))}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
-  const tplRow = (t, showCat) => t.law ? lawRow(t, showCat) : `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-exp" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : t.dd ? '<span class="tag">Desc. directo</span> · ' : ''}${esc(schedText(t))}${ended(t) ? ' · terminado' : ''}${esc(tplDueTxt(t))} · ${accById(t.acc) ? (t.dd ? 'de ' : 'desde ') + esc(accName(t.acc)) : '<span class="w">sin cuenta</span>'}${t.to ? (isCard(accById(t.to)) ? ' · abono a ' : ' · hacia ') + esc(accName(t.to)) : ''}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
+  const tplRow = (t, showCat) => t.law ? lawRow(t, showCat) : `<li class="it${ended(t) ? ' off' : ''}"><button type="button" class="nm" data-a="tpl-exp" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${showCat ? `<span class="tag sec">${esc(catName(t.cat))}</span> · ` : t.dd ? '<span class="tag">Desc. directo</span> · ' : ''}${tplOnCard(t) ? '<span class="tag tcard">Con tarjeta</span> · ' : ''}${esc(schedText(t))}${ended(t) ? ' · terminado' : ''}${esc(tplDueTxt(t))} · ${accById(t.acc) ? (t.dd ? 'de ' : 'desde ') + esc(accName(t.acc)) : '<span class="w">sin cuenta</span>'}${t.to ? (isCard(accById(t.to)) ? ' · abono a ' : ' · hacia ') + esc(accName(t.to)) : ''}</small></button><span class="amt num">${tplAmtText(t)}</span></li>`;
   const totHtml = (tt, n) => `<span class="gtot"><span class="num${tt.mes ? '' : ' z'}">${money(tt.mes)}</span><small>al mes</small></span>${n ? `<small class="gsplit">el 15: ${money(tt.q1)} · el 30: ${money(tt.q2)}</small>` : ''}`;
   // Descuentos directos: agrupados aquí aunque cada uno pertenece a su categoría (en la quincena se ven en su categoría).
   const lawE = lawTpls().exp.filter(t => !t.months), fixed = [...c.expenses, ...lawE];
@@ -1684,7 +1822,7 @@ function viewAjustes() {
     <p class="note" style="margin-top:8px">Descarga tus fechas límite como recordatorios que se repiten cada mes, con aviso ${plural(c.ui.warn, 'día', 'días')} antes y el mismo día. Ábrelo en tu teléfono o computadora: tu calendario te avisa aunque no abras Quincenas. Si cambias una fecha, vuelve a descargarlo.</p>
   </div></section>`;
   const correo = `<section class="blk" id="correo">${lbl('Compras por correo')}<div class="card pad"><p class="eq" style="max-width:62ch">Cuando tu banco te avise por correo de una compra o un débito, copia el texto del correo y pégalo aquí: leo el comercio, el monto, la tarjeta y la fecha, y te la muestro para registrarla en tu quincena.</p><p class="note" style="margin-top:8px">Reconozco: ${esc(MAIL_FMTS.map(m => m.label).join('; '))}. La tarjeta o cuenta se reconoce por sus últimos 4 dígitos (en Bancos y cuentas).</p>${mailBox()}<div class="acts"><button type="button" class="btn pri" data-a="in-paste">${IC.mail}Pegar correo a mano</button>${Object.keys(c.merch).length ? `<button type="button" class="btn" data-a="merch-clear">Olvidar categorías por comercio (${Object.keys(c.merch).length})</button>` : ''}</div></div></section>`;
-  const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen. Los marcados «Calculado» salen de tu salario: se cambian en su ingreso fijo.</p>${ddCard}${expCards}</section>`;
+  const gastos = `<section class="blk">${lbl('Gastos fijos', '<button type="button" class="more" data-a="cat-edit">+ Categoría</button>')}<p class="note" style="margin:-4px 0 10px">Por categoría. Con el lápiz cambias el nombre de una categoría; con el + le agregas un gasto fijo. Los descuentos directos están en su categoría y, además, juntos arriba como resumen. Los marcados «Calculado» salen de tu salario: se cambian en su ingreso fijo. Lo que pagas con tarjeta no suma en los totales: lo cubre el abono a la tarjeta.</p>${ddCard}${expCards}</section>`;
   const datos = `<section class="blk">${lbl('Datos y respaldo')}<div class="card pad"><p class="eq" style="max-width:62ch">Tus datos se guardan en tu espacio privado de esta app: aunque compartas el enlace, nadie más los ve. Descarga un respaldo de vez en cuando.</p><div class="acts"><button type="button" class="btn" data-a="export">${IC.save}Respaldo (.json)</button><button type="button" class="btn" data-a="import">Importar respaldo</button><button type="button" class="btn" data-a="csv">Movimientos (.csv)</button>${S.canInstall ? '<button type="button" class="btn pri" data-a="install">Instalar como app</button>' : ''}</div>${W.QHost?.ios && !W.QHost.standalone ? '<p class="eq" style="margin-top:12px">Para tenerla como app en tu iPhone: toca el botón Compartir de Safari y elige «Agregar a inicio».</p>' : ''}${W.QAccount ? `<p class="eq acct" style="margin-top:12px">Sesión iniciada como <b>${esc(W.QAccount.email || W.QAccount.name || 'tu cuenta')}</b> · <button type="button" class="lnk" data-a="signout">Cerrar sesión</button></p>` : ''}</div></section>`;
   const web = !!W.QHost?.web;
   const vstat = !web ? 'En la app de Claude siempre ves la última versión. Para saber si la web está al día, compara este número con el que dice la web al pie de la pantalla o aquí en Ajustes.'
@@ -1755,7 +1893,7 @@ function bankPick(k, id) {
   const isDD = e.dd, t = e.tpl && !isLawId(e.tpl) ? expTpl(e.tpl) : null, kk = planKey(k), pj = projectTo(kk); // los de ley van con la cuenta de su salario
   const rows = liveAccs().filter(a => a.id !== e.to).map(a => {
     if (a.open === null) return {a, txt: `Sin ${isCard(a) ? 'deuda' : 'saldo'} registrado: no puedo saber si alcanza`, low: false};
-    const w = r2((pj[a.id]?.end || 0) + (e.acc === a.id ? e.amount : 0) - e.amount), low = isLow(a, w);
+    const w = r2((pj[a.id]?.end || 0) + (e.acc === a.id && k >= projFrom() ? e.amount : 0) - e.amount), low = isLow(a, w);
     return {a, low, txt: low ? `${lowWord(a)}: ${qd(a, w)} al cierre del ${qLabel(kk)}${limTxt(a)}` : `${cap1(qd(a, w))} al cierre del ${qLabel(kk)}`};
   });
   sheet(isDD ? '¿De qué cuenta se descuenta?' : '¿Desde qué cuenta se paga?', `<p class="hint">${esc(e.name)} · ${money(e.amount)} · ${esc(qName(k))}</p>
@@ -1798,7 +1936,7 @@ function expEditor(k, id, preset = {}) {
   const sib = qk(qp(k).y, qp(k).m, qp(k).h === 1 ? 2 : 1);
   const sibIt = e0?.tpl && hasData(sib) ? getQ(sib).exp.find(x => x.tpl === e0.tpl && !x.done && !x.skip) : null;
   // Cuánto quedaría en la cuenta elegida al cierre de la quincena (sin contar este mismo pago).
-  const kk = planKey(k), pj = projectTo(kk), cnt0 = e0 && !e0.done && !e0.skip ? e0 : null;
+  const kk = planKey(k), pj = projectTo(kk), cnt0 = e0 && !e0.done && !e0.skip && k >= projFrom() ? e0 : null;
   const baseEnd = a => a && a.open !== null && pj[a.id] ? r2(pj[a.id].end + (cnt0 && cnt0.acc === a.id ? cnt0.amount : 0)) : null;
   sheet(e0 ? e.name : (isDD ? 'Nuevo descuento directo' : 'Nuevo gasto'), `<form id="sf" novalidate><p class="ferr" hidden></p>
     ${law ? `<p class="hint">Descuento de ley · ${esc(lawWhy(law, lpar))}</p>` : t0 ? `<p class="hint">Gasto fijo · ${esc(schedText(t0))}${cuota(e, k) ? ' · ' + esc(cuota(e, k)) : ''}</p>` : e0 ? '' : `<p class="hint">Quincena del ${esc(qLabelY(k))}</p>`}
@@ -1921,9 +2059,9 @@ function delExp(k, id) {
 /* ---------- pagar en otra quincena (no aplica a descuentos directos) ---------- */
 // Cómo queda la quincena B si el pago (que hoy está en k) se paga allí: restante de B y saldo de la cuenta al cierre de B.
 function moveImpact(k, e, B) {
-  const restAfter = r2(qStats(getQ(B)).rest - e.amount), a = accById(e.acc);
+  const restAfter = r2(qStats(getQ(B)).rest - (onCard(e) ? 0 : e.amount)), a = accById(e.acc);
   if (!a || a.open === null) return {restAfter, a, end: null};
-  const fk = firstKey(), counted = k >= fk && k <= B; // si ya se contaba en la proyección hasta B, moverlo no la cambia
+  const counted = k >= projFrom() && k <= B; // si ya se contaba en la proyección hasta B, moverlo no la cambia
   const end = r2((projectTo(planKey(B))[a.id]?.end || 0) - (counted ? 0 : e.amount));
   return {restAfter, a, end};
 }
@@ -2064,7 +2202,7 @@ function delInc(k, id) {
 const dayOpts = (sel, none) => opts([['', none], ...Array.from({length: 31}, (_, i) => [i + 1, `Día ${i + 1}`])], sel ?? '');
 function accEditor(id, preset = {}) {
   const a0 = id ? accById(id) : null;
-  const a = a0 ? clone(a0) : {bank: preset.bank || '', name: '', type: preset.type || 'ahorros', last4: '', open: null, openDate: null, archived: false, limit: null, cutDay: null, dueDay: null};
+  const a = a0 ? clone(a0) : {bank: preset.bank || '', name: '', type: preset.type || 'ahorros', last4: '', alt4: [], open: null, openDate: null, archived: false, limit: null, cutDay: null, dueDay: null};
   const card0 = isCard(a);
   // «Disponible para compras» es lo que el banco muestra hoy. Se guarda el límite (disponible + deuda) para que el
   // disponible se vaya actualizando con cada compra y abono.
@@ -2073,7 +2211,8 @@ function accEditor(id, preset = {}) {
     <label class="f">Tipo<select name="type">${opts(Object.entries(TYPES), a.type)}</select></label>
     ${bankSelect(a.bank, {none: true, fresh: !a0})}
     <div class="row2"><label class="f">Nombre o apodo (opcional)<input name="name" value="${esc(a.name)}" maxlength="40" autocomplete="off"></label><label class="f">Últimos 4 dígitos (opcional)<input name="last4" value="${esc(a.last4)}" inputmode="numeric" maxlength="4" placeholder="Ej. 4821" autocomplete="off"></label></div>
-    <p class="help">Si tienes varias cuentas en el mismo banco, el apodo o los últimos 4 dígitos las distinguen.</p>
+    <label class="f">Otros últimos 4 dígitos (opcional)<input name="alt4" value="${esc((a.alt4 || []).join(', '))}" inputmode="numeric" placeholder="Ej. 4504, 1290" autocomplete="off"></label>
+    <p class="help">Si tienes varias cuentas en el mismo banco, el apodo o los últimos 4 dígitos las distinguen. En «Otros» van los de una tarjeta adicional o reemplazada, para reconocer sus compras por correo.</p>
     <div data-cardf${card0 ? '' : ' hidden'}>
       <label class="f">Disponible para compras (opcional)<input name="avail" inputmode="decimal" value="${esc(avail0)}" placeholder="0.00" autocomplete="off"></label>
       <p class="help" style="margin-top:-6px">Lo que tu banco te muestra hoy como disponible. Con la deuda de hoy calculo tu límite y lo voy actualizando con tus compras y abonos.</p>
@@ -2101,6 +2240,9 @@ function accEditor(id, preset = {}) {
         const av = f.avail.value.trim(), avail = c && av ? parseAmt(av) : null;
         if (!bank && !name && type !== 'efectivo') return formErr(p, 'Elige el banco o ponle un nombre a la cuenta.');
         if (last4 && !/^\d{1,4}$/.test(last4)) return formErr(p, 'Los últimos dígitos deben ser números (hasta 4).');
+        const alt = f.alt4.value.split(/[\s,;\/·]+/).filter(Boolean);
+        if (alt.some(x => !/^\d{4}$/.test(x))) return formErr(p, 'En «Otros últimos 4 dígitos» escribe grupos de 4 números separados por coma.');
+        const alt4 = [...new Set(alt)].filter(x => x !== last4).slice(0, 8);
         if (ov && Number.isNaN(open)) return formErr(p, c ? 'La deuda no es un número válido.' : 'El saldo no es un número válido.');
         if (c && av && (Number.isNaN(avail) || avail < 0)) return formErr(p, 'El disponible para compras no es un número válido.');
         if (c && open !== null) open = r2(-open); // en tarjetas lo que se debe es saldo negativo
@@ -2110,8 +2252,8 @@ function accEditor(id, preset = {}) {
         if (a0 && !ac) return formErr(p, 'Esta cuenta ya no existe (se eliminó en otro dispositivo).');
         const extra = {limit: c && card0 ? a.limit : null, cutDay: c ? okDay(f.cutDay.value) : null, dueDay: c ? okDay(f.dueDay.value) : null};
         let acc = ac;
-        if (ac) Object.assign(ac, {bank, name, type, last4, open, openDate: open === null ? null : (okDate(f.openDate.value) ? f.openDate.value : today()), archived: f.archived.checked, ...extra});
-        else { acc = {id: nid('a'), bank, name, type, last4, open, openDate: open === null ? null : today(), archived: false, ...extra}; S.cfg.accounts.push(acc); }
+        if (ac) Object.assign(ac, {bank, name, type, last4, alt4, open, openDate: open === null ? null : (okDate(f.openDate.value) ? f.openDate.value : today()), archived: f.archived.checked, ...extra});
+        else { acc = {id: nid('a'), bank, name, type, last4, alt4, open, openDate: open === null ? null : today(), archived: false, ...extra}; S.cfg.accounts.push(acc); }
         // Límite = disponible de hoy + deuda de hoy. Si no tocó el disponible, el límite se queda como estaba.
         if (c && !(card0 && av === avail0)) acc.limit = avail === null ? null : Math.max(0, r2(avail - (acc.open !== null ? balances()[acc.id] : 0)));
         persistCfg(); closeSheet(); syncTemplates(); render(); toast(a0 ? 'Cuenta actualizada' : `${c ? 'Tarjeta creada' : 'Cuenta creada'}: ${aName(acc)}`);
@@ -2154,6 +2296,38 @@ function cardPlan(card) {
     if (e.to === card.id) found.push({k, e, r: i}); else if (!e.to && named(e)) found.push({k, e, r: 10 + i});
   }
   return found.sort((a, b) => a.r - b.r)[0] || null;
+}
+// Unir un gasto fijo a la tarjeta que paga (4.11: aviso «parece el pago de…» o el editor del gasto fijo). Desde la quincena actual,
+// al pagarlo baja la deuda. Los pagos que ya se marcaron sin la tarjeta (desde la fecha de su deuda inicial) se pueden unir también;
+// si después hubo un ajuste de esa deuda, se propone no hacerlo (el ajuste ya los habría tomado en cuenta).
+function cardPaid(tid, c) {
+  const out = []; if (!c.openDate) return out;
+  for (const q of Object.values(S.qs)) for (const e of q.exp) if (e.tpl === tid && e.done && !e.to && e.acc !== c.id && e.date && e.date >= c.openDate) out.push({k: q.key, e});
+  return out.sort((x, y) => x.e.date < y.e.date ? -1 : x.e.date > y.e.date ? 1 : 0);
+}
+function cardLink(tid, cid) {
+  const t = S.cfg.expenses.find(x => x.id === tid), c = accById(cid); if (!t || !isCard(c)) return;
+  const was = t.to === cid, paid = cardPaid(tid, c), tot = sum(paid, x => x.e.amount), b = balances()[cid];
+  if (was && !paid.length) return;
+  const adj = paid.length > 0 && Object.values(S.qs).some(q => q.mov.some(m => m.type === 'adjust' && m.acc === cid && m.date >= paid[0].e.date));
+  const what = paid.length === 1 ? `el pago que ya marcaste el ${fdate(paid[0].e.date)}` : `los ${paid.length} pagos que ya marcaste desde el ${fdate(paid[0]?.e.date)}`;
+  sheet(was ? 'Pagos que ya marcaste' : `Pago de ${aName(c)}`, `${was ? `<p class="eq" style="margin-bottom:10px">«${esc(t.name)}» ya abona a ${esc(aName(c))}. ¿Y lo que pagaste antes de unirlo?</p>` : `<p class="eq" style="margin-bottom:10px">«${esc(t.name)}» va a abonar a <b>${esc(aName(c))}</b>: cuando lo pagues, baja lo que debes${c.dueDay && !t.due1 && !t.due2 ? ` y su fecha límite es el día de pago de la tarjeta (día ${c.dueDay})` : ''}. Cambia desde esta quincena.</p>`}
+    ${paid.length ? `<label class="cb"><input type="checkbox" name="past"${adj ? '' : ' checked'}> Unir también ${esc(what)} (${money(tot)})</label><p class="help">Lo que debes hoy en ${esc(aName(c))} pasaría de ${money(-b)} a ${money(-r2(b + tot))}. ${adj ? 'Después ajustaste esa deuda a mano: si el ajuste ya incluye ese pago, déjalo sin marcar.' : 'Déjalo sin marcar si ya corregiste esa deuda a mano.'}</p>` : ''}`,
+    `<span class="sp"></span><button type="button" class="btn" data-a="close">${was ? 'No' : 'Cancelar'}</button><button type="button" class="btn pri" data-x="ok">${was ? 'Guardar' : 'Abonar a esa tarjeta'}</button>`, p => {
+      $('[data-x=ok]', p).addEventListener('click', () => {
+        const past = !!$('[name=past]', p)?.checked; closeSheet();
+        const tt = S.cfg.expenses.find(x => x.id === tid); if (!tt || !accById(cid)) return;
+        const ks = past ? [...new Set(paid.map(x => x.k))] : [], snap = {cfg: clone(S.cfg), qs: ks.map(k => [k, clone(S.qs[k])])};
+        tt.to = cid; persistCfg();
+        let n = 0;
+        for (const {k, e} of past ? paid : []) { const x = S.qs[k]?.exp.find(y => y.id === e.id); if (x && x.done && !x.to) { x.to = cid; x.accSet = x.acc !== tt.acc; n++; persistQ(k); } }
+        syncTemplates(); render();
+        toast(`«${tt.name}» abona a ${aName(c)}${n ? ` · ${plural(n, 'pago unido', 'pagos unidos')}, debes ${money(-balances()[cid])}` : ''}`, () => {
+          S.cfg = snap.cfg; persistCfg(); for (const [k, v] of snap.qs) { if (v) S.qs[k] = v; persistQ(k); }
+          syncTemplates(); render(); toast('Listo, se deshizo el cambio');
+        });
+      });
+    });
 }
 // Transferir entre cuentas (también abonar a una tarjeta o pagarla desde otra cuenta).
 function trDialog(from, to) {
@@ -2426,6 +2600,7 @@ function tplExpEditor(id, preset = {}) {
     <label class="f"><span data-paylbl>${isDD ? 'Se descuenta de' : 'Se paga desde'}</span><select name="pay">${opts([['', 'Sin asignar'], ...accList(t.acc)], t.acc || '')}</select></label>
     <p class="help" data-ddhelp${isDD ? '' : ' hidden'}>Se aplica solo cuando marcas recibida tu quincena en esa cuenta. Sigue en su categoría y en Ajustes se agrupa con los demás descuentos directos.</p>
     <label class="f">¿Pasa a otra cuenta tuya? (ahorro, transferencia o abono a tarjeta)<select name="to">${opts([['', 'No, es un gasto'], ...accList(t.to)], t.to)}</select></label>
+    <p class="help cardsug" data-cardsug hidden></p>
     <div data-duebox${isDD ? ' hidden' : ''}>${dueFields(t)}</div>
     ${vigencia(t)}
     <details${t.parts.length ? ' open' : ''}><summary>Desglose (opcional)</summary><div class="parts">${t.parts.map(partRow).join('')}</div><div class="pacts"><button type="button" class="btn sm" data-x="addrow" data-box=".parts">+ Concepto</button><span class="psum"></span></div></details>
@@ -2440,8 +2615,11 @@ function tplExpEditor(id, preset = {}) {
         $('[data-ddhelp]', p).hidden = !dd;
         $('[data-duebox]', p).hidden = dd;
         $('[data-duehelp]', p).textContent = isCard(tc) && tc.dueDay ? `Si la dejas vacía, uso el día de pago de ${aName(tc)} (día ${tc.dueDay}). Te aviso antes si no lo has marcado pagado.` : 'Te aviso antes de esa fecha si no lo has marcado pagado.';
+        const sug = !dd && !f.to.value ? cardByName(f.name.value, f.pay.value || null) : null, sb = $('[data-cardsug]', p);
+        sb.hidden = !sug; sb.innerHTML = sug ? `¿Es el pago de ${esc(aName(sug))}? <button type="button" class="lnk" data-x="cardsug" data-id="${esc(sug.id)}">Sí, abona a esa tarjeta</button>` : '';
       };
       wire(p, upd); upd();
+      p.addEventListener('click', ev => { const b = ev.target.closest('[data-x=cardsug]'); if (b) { f.to.value = b.dataset.id; upd(); f.to.focus({preventScroll: true}); } });
       f.dd.addEventListener('change', () => { if (f.dd.checked && !f.pay.value) f.pay.value = salAcc() || ''; upd(); });
       p.addEventListener('click', async ev => {
         if (!ev.target.closest('[data-x=del]')) return;
@@ -2464,6 +2642,7 @@ function tplExpEditor(id, preset = {}) {
         Object.assign(tt, {name, cat, dd, sched, a1: am[0], a2: am[1], acc, to: f.to.value && f.to.value !== acc ? f.to.value : null, from, until, note: f.note.value.trim(), parts: ps, due1: sched !== 'q2' ? due1 : null, due2: sched !== 'q1' ? due2 : null});
         if (!live) S.cfg.expenses.push(tt);
         persistCfg(); closeSheet(); syncTemplates(); render(); toast(t0 ? 'Gasto fijo actualizado' : `${dd ? 'Descuento directo' : 'Gasto fijo'} creado: ${name}`);
+        if (tt.to && tt.to !== (t0?.to || null) && isCard(accById(tt.to))) cardLink(tt.id, tt.to); // ¿y lo ya pagado sin la tarjeta?
       });
     });
 }
@@ -2796,12 +2975,21 @@ const normIn = (d, id) => { d = obj(d); return {id, kind: ['debito', 'gmail', 'n
 const inList = () => Object.values(S.inbox).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.at - b.at);
 const inCard = x => (x.brand || 'Tarjeta') + (x.last4 ? ' ···' + x.last4 : '');
 const inWhen = x => fdate(x.date) + (x.time ? ' · ' + x.time : '');
-// La cuenta de la compra: la que tiene esos últimos 4 dígitos (primero las tarjetas, sin archivar).
-const inAcc = x => { if (!x.last4) return null; const m = S.cfg.accounts.filter(a => a.last4 === x.last4 && !a.archived); return (x.kind === 'debito' ? m.find(a => !isCard(a)) : m.find(isCard)) || m[0] || null; };
+// La cuenta de la compra: la que tiene esos últimos 4 dígitos (primero las tarjetas, sin archivar); si ninguna los tiene como
+// principales, la que los tiene entre sus otros dígitos (alt4, 4.11).
+const inAcc = x => {
+  if (!x.last4) return null;
+  const live = S.cfg.accounts.filter(a => !a.archived), pick = m => (x.kind === 'debito' ? m.find(a => !isCard(a)) : m.find(isCard)) || m[0] || null;
+  return pick(live.filter(a => a.last4 === x.last4)) || pick(live.filter(a => a.alt4?.includes(x.last4)));
+};
 const inWord = x => ({debito: 'Débito detectado', gmail: 'Confirmación de Gmail', nolei: 'Correo que no reconocí'})[x.kind] || 'Compra detectada';
 const inMoney = x => x.kind === 'compra' || x.kind === 'debito';
 const inLine = x => inMoney(x) ? `${inWord(x)}: ${titleCase(x.merchant)} · ${money(x.amount)} ${x.kind === 'debito' ? 'de' : 'con'} ${inCard(x)}` : x.kind === 'gmail' ? `Gmail pide confirmar el reenvío a tu dirección de Quincenas${x.code ? ' · código ' + x.code : ''}` : `Llegó un correo que no reconocí: «${x.merchant}»`;
 const merchKey = m => norm(m).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+// Descripción genérica del banco (4.11): «ACH Express Transaction», «Transferencia a terceros», «Débito automático»… Solo
+// trae palabras de banca, números o palabras cortas, así que no sirve para recordar la categoría de un comercio.
+const GEN_W = new Set('ach express transaction transactions transaccion transacciones transfer transferencia transferencias trf tef debito debitos debit credito credit pago pagos payment cargo cargos retiro withdrawal deposito deposit abono compra compras purchase pos cajero atm banca banco bank online linea los las por para con del terceros tercero propia propias cuenta cuentas automatico automatica recurrente movimiento operacion ref referencia nro num numero yappy interbancaria interbancario local nacional internacional electronica electronico web app'.split(' '));
+const genericMerch = m => !merchKey(m).split(' ').some(w => w.length >= 3 && !/\d/.test(w) && !GEN_W.has(w));
 // ¿Ya hay un gasto igual (monto, fecha y cuenta) en esa quincena? Para no registrar dos veces la misma compra.
 function inDupe(x, acc) { const q = S.qs[qOf(x.date)]; return q ? q.exp.find(e => e.amount === x.amount && e.date === x.date && (!acc || e.acc === acc)) : null; }
 function inAdd(r, src = 'pegado') {
@@ -2847,21 +3035,21 @@ function inPlans(cat, date, acc, amt) {
 const inPick = cs => { const ex = cs.filter(c => c.same), here = ex.filter(c => !c.r); return here.length === 1 ? here[0] : !here.length && ex.length === 1 ? ex[0] : null; };
 function inSheet(id) {
   const x = S.inbox[id]; if (!x) return;
-  const deb = x.kind === 'debito', a0 = inAcc(x), key = merchKey(x.merchant), cat0 = S.cfg.merch[key] && catById(S.cfg.merch[key]) ? S.cfg.merch[key] : 'otr';
+  const deb = x.kind === 'debito', a0 = inAcc(x), key = merchKey(x.merchant), gen = genericMerch(x.merchant), cat0 = !gen && S.cfg.merch[key] && catById(S.cfg.merch[key]) ? S.cfg.merch[key] : 'otr';
   const accs = accList(a0?.id), dup = inDupe(x, a0?.id), k = qOf(x.date);
   const others = liveAccs().filter(a => a.id !== a0?.id).map(a => [a.id, aName(a)]);
-  const what = a => !a ? '.' : isCard(a) ? ` y sube lo que debes en ${aName(a)}.` : ` y sale de ${aName(a)}.`;
+  const what = a => !a ? '.' : isCard(a) ? ` y sube lo que debes en ${aName(a)} (no suma en Gastos: lo cubre el abono).` : ` y sale de ${aName(a)}.`;
   sheet(inWord(x), `<form id="sf" novalidate><p class="ferr" hidden></p>
     <div class="inhd"><b>${esc(x.merchant)}</b><span class="num">${money(x.amount)}${x.cur !== 'USD' ? ' ' + esc(x.cur) : ''}</span><small>${esc(x.bank ? x.bank + ' · ' : '')}${esc(inCard(x))} · ${esc(fdate(x.date, true))}${x.time ? ' a las ' + esc(x.time) : ''}</small></div>
     ${x.cur !== 'USD' ? `<p class="eq" style="color:var(--red);margin-bottom:12px">Fue en ${esc(x.cur)}. Escribe abajo cuánto fue en dólares.</p>` : ''}
     ${deb ? `<label class="f">Registrar como<select name="as">${opts([['gasto', 'Gasto (el dinero se fue)'], ['tr', 'Transferencia a otra cuenta mía']], 'gasto')}</select></label><p class="help" data-trhelp>Un débito por ACH puede ser un pago o un envío a otra cuenta tuya. Si fue a una cuenta tuya, elige «Transferencia» para que no cuente como gasto.</p>` : ''}
     <div class="row2"><label class="f">Nombre<input name="name" maxlength="60" value="${esc(titleCase(x.merchant))}" autocomplete="off"></label><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(x.amount))}" autocomplete="off"></label></div>
     <div class="row2"><label class="f">${deb ? 'Desde la cuenta' : 'Cuenta'}<select name="acc">${opts([['', 'Elige la cuenta'], ...accs], a0?.id || '')}</select></label><label class="f" data-to hidden>Hacia<select name="to">${opts([['', 'Elige la cuenta'], ...others], '')}</select></label></div>
-    ${a0 ? '' : `<p class="help">Ninguna cuenta tiene los últimos dígitos ${esc(x.last4)}. Elige tu ${esc(deb ? 'cuenta' : x.brand || 'tarjeta')} y le guardo esos dígitos para reconocerla la próxima vez.</p>`}
+    ${a0 ? '' : `<p class="help">Ninguna cuenta tiene los últimos dígitos ${esc(x.last4)}. Elige tu ${esc(deb ? 'cuenta' : x.brand || 'tarjeta')} y le guardo esos dígitos (además de los que ya tenga) para reconocerla la próxima vez.</p>`}
     <div data-gasto><div class="row2"><label class="f">Categoría<select name="cat">${catOpts(cat0)}<option value="__new">+ Categoría nueva…</option></select></label><label class="f">Fecha<input type="date" name="date" value="${esc(x.date)}"></label></div>
     <label class="f" data-newcat hidden>Nombre de la categoría<input name="catNew" maxlength="40" placeholder="Ej. Comida" autocomplete="off"></label>
     <div class="plbox inlk" data-link hidden></div>
-    <label class="cb"><input type="checkbox" name="remember" checked> Usar esta categoría la próxima vez que llegue «${esc(titleCase(x.merchant))}»</label></div>
+    <label class="cb"${gen ? ' hidden' : ''}><input type="checkbox" name="remember"${gen ? '' : ' checked'}> Usar esta categoría la próxima vez que llegue «${esc(titleCase(x.merchant))}»</label>${gen ? `<p class="help" data-gen style="margin:0 0 10px">«${esc(titleCase(x.merchant))}» es una descripción general del banco, no un comercio: no recuerdo su categoría para no aplicarla a otros movimientos.</p>` : ''}</div>
     ${dup ? `<p class="eq" style="color:var(--red);margin-top:10px">Ojo: en esa fecha ya registraste «${esc(dup.name)}» por ${money(dup.amount)}${dup.acc ? ' en ' + esc(accName(dup.acc)) : ''}. Si es lo mismo, descártalo.</p>` : ''}
     <p class="help" style="margin:12px 0 0" data-inq>Se registra como ${deb ? 'pagado' : 'pagada'} en la ${esc(qName(k))}${esc(what(a0))}</p></form>`,
     `<button type="button" class="btn dan" data-x="drop">Descartar</button><span class="sp"></span><button type="button" class="btn" data-a="close">Después</button><button type="submit" form="sf" class="btn pri">Registrar</button>`, p => {
@@ -2879,7 +3067,7 @@ function inSheet(id) {
       };
       const upd = () => {
         const a = accById(f.acc.value), kk = okDate(f.date.value) ? qOf(f.date.value) : k, t = accById(f.to.value), L = linked(), amt = parseAmt(f.amount.value);
-        $('[data-to]', p).hidden = !tr(); $('[data-gasto] .row2 label:first-child', p).hidden = tr(); $('[data-newcat]', p).hidden = tr() || cs.value !== '__new'; $('[data-gasto] .cb', p).hidden = tr();
+        $('[data-to]', p).hidden = !tr(); $('[data-gasto] .row2 label:first-child', p).hidden = tr(); $('[data-newcat]', p).hidden = tr() || cs.value !== '__new'; $('[data-gasto] .cb', p).hidden = tr() || gen; const gh = $('[data-gen]', p); if (gh) gh.hidden = tr();
         // Con un pago elegido, el nombre es el de ese pago (vuelve el que escribiste si eliges «No, es un gasto nuevo»).
         if (L) { f.name.value = L.e.name; f.name.disabled = true; } else if (f.name.disabled) { f.name.disabled = false; f.name.value = typed; }
         $('[data-inq]', p).textContent = tr() ? `Se registra como transferencia en la ${qName(kk)}: sale de ${a ? aName(a) : 'la cuenta'} y entra a ${t ? aName(t) : 'la cuenta que elijas'}; no cuenta como gasto.`
@@ -2924,8 +3112,11 @@ function inRegister(id, v) {
   const a = accById(v.acc);
   if (v.cat && S.pendCat?.id === v.cat) { const ci = S.cfg.cats.findIndex(c => c.id === 'otr'); S.cfg.cats.splice(ci < 0 ? S.cfg.cats.length : ci, 0, S.pendCat); }
   S.pendCat = null;
-  const mk = merchKey(x.merchant); if (v.cat && v.remember && mk) S.cfg.merch[mk] = v.cat;
-  if (!a.last4 && x.last4 && (x.kind === 'debito' ? !isCard(a) : isCard(a))) a.last4 = x.last4;
+  const mk = merchKey(x.merchant); if (v.cat && v.remember && mk && !genericMerch(x.merchant)) S.cfg.merch[mk] = v.cat;
+  // Los dígitos del correo quedan en la cuenta elegida: como sus últimos 4 si no tiene y es del tipo del movimiento; si no, entre
+  // sus otros dígitos (4.11), así la próxima vez la reconoce sin preguntar.
+  const alt = a.alt4 || [];
+  if (x.last4 && a.last4 !== x.last4 && !alt.includes(x.last4)) { if (!a.last4 && (x.kind === 'debito' ? !isCard(a) : isCard(a))) a.last4 = x.last4; else a.alt4 = [...alt, x.last4].slice(-8); }
   const note = `${x.kind === 'debito' ? 'Débito en' : 'Compra con'} ${inCard(x)}${x.time ? ' · ' + x.time : ''}`;
   let msg;
   if (v.link) {
@@ -3039,7 +3230,7 @@ const ACT = {
   'grp-tog': d => { S.collapsed[d.id] = !S.collapsed[d.id]; render(); },
   'exp-tog': d => toggleExp(okKey(d.k) ? d.k : S.sel, d.id), 'inc-tog': d => toggleInc(S.sel, d.id),
   'exp-edit': d => expEditor(okKey(d.k) ? d.k : S.sel, d.id), 'exp-bank': d => bankPick(okKey(d.k) ? d.k : S.sel, d.id),
-  'due-edit': d => { if (okKey(d.k)) expEditor(d.k, d.id); }, 'card-pay': d => trDialog(null, d.id), 'alert-dis': d => dismissAlert(d.v), 'alert-undis': () => { S.cfg.ui.dis = []; persistCfg(); render(); alertsSheet(); toast('Se muestran todos los avisos'); },
+  'due-edit': d => { if (okKey(d.k)) expEditor(d.k, d.id); }, 'card-pay': d => trDialog(null, d.id), 'alert-dis': d => /^od2?\|/.test(String(d.v)) ? odSheet(null) : dismissAlert(d.v), 'od-open': d => odSheet(okKey(d.k) ? d.k : null), 'card-link': d => cardLink(d.id, d.v), 'alert-undis': () => { S.cfg.ui.dis = []; persistCfg(); render(); alertsSheet(); toast('Se muestran todos los avisos'); },
   funds: d => showFunds(d.k, d.id), 'exp-new': () => expEditor(S.sel, null),
   'inc-edit': d => incEditor(S.sel, d.id), 'inc-new': () => incEditor(S.sel, null),
   'acc-new': d => accEditor(null, {bank: d.bank || ''}), 'acc-edit': d => accEditor(d.id), 'acc-adj': d => adjDialog(d.id), 'acc-tr': d => trDialog(d.id), 'tr-new': () => trDialog(null), 'acc-book': d => bookDialog(d.id),
