@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261216-2046 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261220-1301 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,8 +18,8 @@
 <script src="fb.js"></script>
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
-<meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.11">
+<meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
+<meta name="quincenas-version" content="4.12">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,6 +250,7 @@ button.chip.w,button.chip.low{color:var(--red);font-weight:600}
 .calert.warn{background:#fdf4e7;border-color:#efd3a8;color:#8a5208}
 .bk.warn small{color:#8a5208;font-weight:600}
 .it.mvd .nm small{white-space:normal}
+.it.ptl .nm small{white-space:normal}
 .bkh{margin:-6px 0 12px;color:var(--ink2)}
 .bkh.low{color:#a3262b;font-weight:600}
 .bkl{display:grid;gap:8px;margin-bottom:14px}
@@ -271,6 +272,7 @@ button.chip.w,button.chip.low{color:var(--red);font-weight:600}
 .chk.on i{background:var(--green);border-color:var(--green)}
 .chk.on i::after{content:"";width:10px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .chk.inc.on i{background:var(--blue);border-color:var(--blue)}
+.chk.on.part i{background:var(--orange);border-color:var(--orange)}
 .chk.pop i{animation:pop .3s}
 @keyframes pop{50%{transform:scale(1.25)}}
 .grp{margin:0 0 14px}
@@ -696,7 +698,7 @@ function normQ(q, k, cfg = S.cfg) {
   const exp = arr(q.exp).filter(e => idOk(e?.id)).map(e => {
     const dd = old ? wasDD(e) : !!e.dd, t = old && dd && e.tpl ? cfg?.expenses.find(x => x.id === e.tpl) : null;
     const cat = old && dd ? (t ? t.cat : ddCat(e.name, ids)) : (idOk(e.cat) || 'otr');
-    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId), of: idOk(e.of)}; // of: ingreso del que sale este descuento de ley
+    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId), of: idOk(e.of), pt: r2(e.pt), pr: !!e.pr, pk: okKey(e.pk) ? e.pk : null, pi: idOk(e.pi)}; // of: ingreso del que sale este descuento de ley
     if (e.ded && !o.done) { const li = inc.find(i => i.id === e.ded); if (li?.done) { o.done = true; o.date = li.date; o.auto = true; } }
     if (o.done) { o.skip = false; o.mv = null; } // un pago hecho nunca queda como "no se paga" ni "pasado"
     return o;
@@ -1237,6 +1239,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.12', '2026-12-20', 'Pagos parciales: al pagar puedes decir cuánto pagaste (por ejemplo $130 de un regalo de $200) y lo que falta queda pendiente para esta quincena o para otra. Se ve como «Pago parcial» (con el gancho en naranja mientras falte pagar el resto) y «Resto», y si desmarcas lo pagado, se junta de nuevo.'],
   ['4.11', '2026-12-16', 'Lo que quedó sin marcar en quincenas pasadas ya no cuenta en tus saldos al cierre, y puedes decir si ya está en tu saldo o no se hizo. Las compras con tarjeta no suman en Gastos ni en el Restante: cuenta el abono. Reconozco el pago de una tarjeta por su nombre, una cuenta puede tener varios últimos 4 dígitos, los débitos genéricos (ACH, transferencia) no aprenden categoría y los descuentos directos que ya no se aplican solos pasan a Por pagar.'],
   ['4.10', '2026-12-16', '«Después de pagar todo» muestra solo las cuentas donde recibes ingresos, sin tarjetas, con el total más pequeño.'],
   ['4.9', '2026-12-16', '«Después de pagar todo»: la tarjeta de la quincena muestra cuánto te quedaría en las cuentas desde las que pagas, y cambia con tus saldos.'],
@@ -1510,6 +1513,11 @@ function expRow(q, e, k, o = {}) {
   if (!e.skip && onCard(e)) meta.push('<span class="tag tcard">Con tarjeta</span>');
   if (o.due && k !== S.sel) meta.push('quincena del ' + esc(qLabel(k)));
   if (e.mvFrom) meta.push('viene de ' + esc(qWord(e.mvFrom)));
+  if (e.pt) { // pago parcial: lo pagado y lo que queda
+    const sb = partSib(e), la = e.pk && e.pk !== k ? ' (' + esc(qLabel(e.pk)) + ')' : '';
+    if (e.done) meta.push(`<span class="tag">Parcial</span> de ${money(e.pt)}${sb && !sb.done && !sb.skip ? ` · <span class="w">falta ${money(sb.amount)}${la}</span>` : ''}`);
+    else if (e.pr) meta.push(`<span class="tag">Resto</span> de ${money(e.pt)}${sb && sb.done ? ` · pagaste ${money(sb.amount)}` : ''}${la}`);
+  }
   if (S.group === 'acc' || S.view === 'inicio') meta.push(esc(catName(e.cat)));
   if (to) meta.push((isCard(to) ? 'abono a ' : 'ahorro hacia ') + esc(aName(to)));
   const cu = cuota(e, k); if (cu) meta.push(cu);
@@ -1517,11 +1525,12 @@ function expRow(q, e, k, o = {}) {
   if (e.note && !o.due) meta.push(esc(e.note));
   if (e.done && e.date) meta.push((isDD ? 'aplicado ' : 'pagado ') + esc(fdate(e.date)));
   if (e.done && e.due && e.date > e.due) meta.push(`<span class="due late">después de la fecha límite (${esc(fdate(e.due))})</span>`);
+  const partOpen = !!(e.done && e.pt && (sb0 => sb0 && !sb0.done && !sb0.skip)(partSib(e))); // pagado en parte: falta pagar el resto
   const pre = isDD ? 'de ' : '', grpAcc = S.group === 'acc' && S.view === 'quincena';
   // Pago pendiente: la cuenta es un botón para elegirla o cambiarla en esta quincena (en rojo si esa cuenta no alcanza).
   const pick = !e.done, bank = accById(e.acc), bn = bank ? aName(bank) : '', low = pick && bank && LOW.has(e.acc);
   const chip = pick ? `<button type="button" class="chip${bank ? (low ? ' low' : '') : ' w'}" data-a="exp-bank" data-id="${esc(e.id)}"${dk} title="${bank ? (low ? esc(bn) + (isCard(bank) ? ' pasa su límite' : ' no alcanza') + ': toca para cambiar la cuenta' : 'Cambiar la cuenta') : 'Elegir la cuenta'}" aria-label="${esc(e.name)}: ${bank ? (isDD ? 'se descuenta de ' : 'se paga desde ') + esc(bn) + (low ? ', no alcanza' : '') : 'sin cuenta'}. Elegir cuenta"><span>${bank ? esc(pre + bn) : 'Elegir cuenta'}</span></button>` : grpAcc ? '' : accChip(e.acc, e.done, pre);
-  return `<li class="it${e.done ? ' done' : ''}${pick ? ' pk' : ''}${e.mvFrom ? ' mvd' : ''}"><button type="button" class="chk${e.done ? ' on' : ''}" data-a="exp-tog" data-id="${esc(e.id)}"${dk} aria-pressed="${e.done}" aria-label="${e.done ? (isDD ? 'Marcar como no aplicado' : 'Marcar como pendiente') : (isDD ? 'Marcar como aplicado' : 'Marcar como pagado')}: ${esc(e.name)}"><i></i></button><button type="button" class="nm" data-a="exp-edit" data-id="${esc(e.id)}"${dk}><b>${esc(e.name)}</b><small>${pick || grpAcc ? '' : accMeta(e.acc, !e.done, meta.length, pre)}${meta.join(' · ')}</small></button>${chip}<span class="amt num">${money(e.amount)}</span></li>`;
+  return `<li class="it${e.done ? ' done' : ''}${pick ? ' pk' : ''}${e.mvFrom ? ' mvd' : ''}${e.pt ? ' ptl' : ''}"><button type="button" class="chk${e.done ? ' on' : ''}${partOpen ? ' part' : ''}" data-a="exp-tog" data-id="${esc(e.id)}"${dk} aria-pressed="${e.done}" aria-label="${partOpen ? 'Pago parcial, falta una parte. ' : ''}${e.done ? (isDD ? 'Marcar como no aplicado' : 'Marcar como pendiente') : (isDD ? 'Marcar como aplicado' : 'Marcar como pagado')}: ${esc(e.name)}"><i></i></button><button type="button" class="nm" data-a="exp-edit" data-id="${esc(e.id)}"${dk}><b>${esc(e.name)}</b><small>${pick || grpAcc ? '' : accMeta(e.acc, !e.done, meta.length, pre)}${meta.join(' · ')}</small></button>${chip}<span class="amt num">${money(e.amount)}</span></li>`;
 }
 function catBreakdown(q) {
   const ex = gasList(q), tot = sum(ex, e => e.amount), cl = payable(q).filter(onCard), ct = sum(cl, e => e.amount); if (!tot && !ct) return '';
@@ -1836,7 +1845,16 @@ function toggleExp(k, id) {
   const q = getQ(k), e = q.exp.find(x => x.id === id); if (!e) return;
   if (e.skip) return expEditor(k, id);
   if (!e.done && !accById(e.acc)) return payDialog(k, id, 'exp');
-  const was = e.done;
+  const was = e.done, sib = was && e.pt ? partSib(e) : null;
+  if (sib && sib.pr && !sib.done && !sib.skip && sib.id !== e.id) { // vuelve a ser un solo pago: se junta con lo que quedaba pendiente
+    const tot = r2(e.amount + sib.amount), sk = e.pk, mk = sib.mvFrom && sib.mvFrom !== sk ? sib.mvFrom : null; // mk: donde quedó «Se pasó a…» si el resto se había movido
+    return change([...new Set([k, sk, mk].filter(Boolean))], () => {
+      const x = ensureQ(k).exp.find(y => y.id === id), qs = ensureQ(sk);
+      qs.exp = qs.exp.filter(y => y.id !== sib.id);
+      if (mk) { const qm = ensureQ(mk); qm.exp = qm.exp.filter(y => !(y.id === sib.mvId && y.skip && y.mv === sk)); }
+      x.amount = tot; x.done = false; x.date = null; x.at = 0; x.auto = false; x.pk = null; x.pi = null; if (!x.pr) x.pt = 0;
+    }, `«${e.name}» volvió a pendiente · se juntó con los ${money(sib.amount)} que quedaban: ${money(tot)}`);
+  }
   change([k], () => { const x = ensureQ(k).exp.find(y => y.id === id); x.done = !was; x.date = was ? null : today(); x.at = was ? 0 : stamp(); x.auto = false; }, () => was ? `«${e.name}» volvió a pendiente` : `${e.dd ? 'Aplicado' : 'Pagado'}: ${e.name} · ${money(e.amount)} ${e.dd ? 'de' : 'desde'} ${accName(e.acc)}${lowNow(e.acc)}`);
   if (!was) pop(id);
 }
@@ -1849,37 +1867,57 @@ function toggleInc(k, id) {
   if (!was) pop(id);
 }
 function pop(id) { const b = $(`.chk[data-id="${CSS.escape(id)}"]`); if (b) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 350); } }
-function payDialog(k, id, kind) {
+// Pago parcial: ayudas para ligar lo pagado con lo que queda.
+function partSib(e) { // el otro pedazo de un pago parcial (lo pagado o lo que queda)
+  if (!e.pi || !e.pk || !hasData(e.pk)) return null;
+  return getQ(e.pk).exp.find(x => x.id === e.pi) || null;
+}
+function payDialog(k, id, kind, partial = false) {
   const q = getQ(k), it = kind === 'exp' ? q.exp.find(x => x.id === id) : incOf(q, id); if (!it) return;
   const isDD = kind === 'exp' && it.dd, name = kind === 'exp' ? it.name : incTitle(it);
   if (!liveAccs().length) { toast('Primero agrega una cuenta.'); return accEditor(null); }
   sheet(kind === 'exp' ? `${isDD ? 'Aplicar' : 'Pagar'} ${name}` : `Recibir ${name}`, `<form id="sf" novalidate><p class="ferr" hidden></p>
-    <div class="row2"><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(it.amount))}" autocomplete="off"></label><label class="f">Fecha<input type="date" name="date" value="${today()}"></label></div>
+    ${partial ? `<p class="hint">${esc(name)} · total ${money(it.amount)}. Escribe cuánto pagas ahora; lo que falte queda pendiente.</p>` : ''}
+    <div class="row2"><label class="f">Monto${partial ? ' que pagas ahora' : ''}<input name="amount" inputmode="decimal" value="${partial ? '' : esc(amtIn(it.amount))}" ${partial ? 'placeholder="Ej. ' + esc(amtIn(r2(it.amount / 2))) + '" ' : ''}autocomplete="off"></label><label class="f">Fecha<input type="date" name="date" value="${today()}"></label></div>
     <label class="f">${kind === 'exp' ? (isDD ? 'Se descuenta de' : 'Se paga desde') : 'Llega a la cuenta'}<select name="acc">${opts([['', 'Elige una cuenta'], ...accList(it.acc)], it.acc)}</select></label>
     ${kind === 'exp' ? '<p class="hint bkh" data-bkhint hidden></p>' : ''}
     ${kind === 'exp' && it.to ? `<p class="hint">${isCard(accById(it.to)) ? 'Es un abono a' : 'El dinero pasa a'} ${esc(accName(it.to))}.</p>` : ''}
+    ${kind === 'exp' && !isDD ? `<div class="mbox" data-rest hidden><p class="hint" data-resthint></p><label class="f">Lo que falta, ¿cuándo se paga?<select name="rq">${opts([[k, 'En esta quincena'], ...qN(curQ(), 9).filter(B => B !== k && hasData(B)).map(B => [B, qName(B)]), ['none', 'No se paga: era solo ese monto']], k)}</select></label></div>` : ''}
     ${it.tpl && !isLawId(it.tpl) ? `<label class="cb"><input type="checkbox" name="rem" checked> Usar siempre esta cuenta para «${esc(name)}»</label>` : ''}</form>`,
-    `<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">${kind === 'exp' ? (isDD ? 'Marcar aplicado' : 'Marcar pagado') : 'Marcar recibido'}</button>`, p => {
+    `<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="submit" form="sf" class="btn pri">${kind === 'exp' ? (isDD ? 'Marcar aplicado' : (partial ? 'Pagar esta parte' : 'Marcar pagado')) : 'Marcar recibido'}</button>`, p => {
       if (kind === 'exp') { // cuánto queda hoy en la cuenta elegida después de este pago
         const f0 = $('#sf', p), bal = balances();
         const hupd = () => { const a = accById(f0.acc.value), amt = parseAmt(f0.amount.value), hb = $('[data-bkhint]', p); if (!a || a.open === null || Number.isNaN(amt)) { hb.hidden = true; return; } const w = r2(bal[a.id] - amt), low = isLow(a, w); hb.hidden = false; hb.classList.toggle('low', low); hb.textContent = low ? `${lowWord(a)}: ${aName(a)} ${qd(a, w)}${limTxt(a)}.` : `${aName(a)} ${qd(a, w)}.`; };
         f0.addEventListener('input', hupd); f0.addEventListener('change', hupd); hupd();
+        if (!isDD) { // si pagas menos del total, aparece lo que falta y cuándo se paga
+          const rb = $('[data-rest]', p), rh = $('[data-resthint]', p);
+          const rupd = () => { const amt = parseAmt(f0.amount.value), part = !Number.isNaN(amt) && amt > 0 && amt < it.amount; rb.hidden = !part; if (part) rh.textContent = `Pagas ${money(amt)} de ${money(it.amount)}: quedan ${money(r2(it.amount - amt))} pendientes.`; };
+          f0.amount.addEventListener('input', rupd); rupd();
+        }
       }
       $('#sf', p).addEventListener('submit', ev => {
         ev.preventDefault();
         const f = ev.target, amount = parseAmt(f.amount.value), acc = f.acc.value, date = okDate(f.date.value) ? f.date.value : today(), rem = !!f.rem?.checked;
         if (Number.isNaN(amount) || amount < 0) return formErr(p, 'Escribe un monto válido.');
+        if (partial && !(amount > 0 && amount < it.amount)) return formErr(p, `Escribe un monto menor a ${money(it.amount)} para pagar solo una parte.`);
         if (!acc) return formErr(p, 'Elige la cuenta.');
+        const split = kind === 'exp' && !isDD && amount > 0 && amount < it.amount && !!f.rq && f.rq.value !== 'none', B = split ? f.rq.value : k, tot0 = it.amount, restAmt = r2(it.amount - amount);
         closeSheet();
         const tt = it.tpl ? (kind === 'exp' ? expTpl(it.tpl) : incTpl(it.tpl)) : null;
         if (rem && tt) { tt.acc = acc; persistCfg(); }
-        change([k], () => {
+        change(split ? [...new Set([k, B])] : [k], () => {
           const qq = ensureQ(k), x = kind === 'exp' ? qq.exp.find(y => y.id === id) : incOf(qq, id);
+          const prev = x.amount;
           x.acc = acc; x.done = true; x.date = date; x.at = stamp();
           if (x.amount !== amount) { x.amount = amount; if (x.tpl) x.ed = true; }
           if (x.tpl) x.accSet = !rem;
+          if (split) { // lo que falta queda como un pago pendiente, ligado a este
+            const r = {id: nid('r'), tpl: null, name: x.name, cat: x.cat, dd: false, amount: restAmt, acc, to: x.to, done: false, date: null, due: x.due, dueSet: !!x.due, note: x.note, parts: [], ed: false, accSet: false, auto: false, at: 0, skip: false, why: '', mv: null, mvFrom: null, mvId: null, pt: x.pt || prev, pr: true, pk: k, pi: x.id};
+            x.pt = r.pt; x.pk = B; x.pi = r.id;
+            ensureQ(B).exp.push(r);
+          }
           if (kind === 'inc') return applyDD(qq, x, true, date);
-        }, r => kind === 'exp' ? `${isDD ? 'Aplicado' : 'Pagado'}: ${name} · ${money(amount)} ${isDD ? 'de' : 'desde'} ${accName(acc)}${lowNow(acc)}` : `Recibido: ${name} en ${accName(acc)}${ddMsg(r)}`, {noUndo: rem && !!tt});
+        }, r => kind === 'exp' ? (split ? `Pagado ${money(amount)} de ${money(tot0)}: ${name} · quedan ${money(restAmt)} ${B === k ? 'pendientes en esta quincena' : 'para ' + qWord(B)}${lowNow(acc)}` : `${isDD ? 'Aplicado' : 'Pagado'}: ${name} · ${money(amount)} ${isDD ? 'de' : 'desde'} ${accName(acc)}${lowNow(acc)}`) : `Recibido: ${name} en ${accName(acc)}${ddMsg(r)}`, {noUndo: rem && !!tt});
         if (rem && tt) { syncTemplates(); render(); }
       });
     });
@@ -1900,8 +1938,9 @@ function bankPick(k, id) {
     <div class="bkl">${rows.map(r => `<button type="button" class="bk${e.acc === r.a.id ? ' on' : ''}${r.low ? ' low' : ''}" data-x="pick" data-acc="${esc(r.a.id)}" aria-pressed="${e.acc === r.a.id}"><b>${esc(aName(r.a))}</b><small>${esc(r.txt)}</small></button>`).join('')}
     ${accById(e.acc) ? '<button type="button" class="bk" data-x="pick" data-acc=""><b>Sin asignar</b><small>Decidir después</small></button>' : ''}</div>
     ${t ? `<label class="cb"><input type="checkbox" name="rem"${accById(t.acc) ? '' : ' checked'}> Usar siempre esta cuenta para «${esc(e.name)}» en las próximas quincenas</label>` : ''}`,
-    `${isDD ? '' : '<button type="button" class="btn" data-x="move">Pagar en otra quincena…</button>'}<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button>`, p => {
+    `${isDD ? '' : '<button type="button" class="btn" data-x="part">Pagar solo una parte…</button><button type="button" class="btn" data-x="move">Pagar en otra quincena…</button>'}<span class="sp"></span><button type="button" class="btn" data-a="close">Cancelar</button>`, p => {
       p.addEventListener('click', ev => {
+        if (ev.target.closest('[data-x=part]')) { closeSheet(); return payDialog(k, id, 'exp', true); }
         if (ev.target.closest('[data-x=move]')) { closeSheet(); return moveDialog(k, id); }
         const b = ev.target.closest('[data-x=pick]'); if (!b) return;
         const rem = !!$('[name=rem]', p)?.checked; closeSheet(); setExpBank(k, id, b.dataset.acc || null, rem);
@@ -1955,7 +1994,7 @@ function expEditor(k, id, preset = {}) {
     ${e0 ? `<div class="skipbox"><label class="cb"><input type="checkbox" name="skip"${e.skip ? ' checked' : ''}> No se paga en esta quincena</label>
     <label class="f" data-skipwhy${e.skip ? '' : ' hidden'}>¿Por qué no se paga?<input name="why" value="${esc(e.why || '')}" maxlength="120" autocomplete="off" placeholder="Ej. Los préstamos no se cobran en diciembre"></label>
     ${sibIt ? `<label class="cb" data-skipsib hidden><input type="checkbox" name="skipSib"> También en la otra quincena de ${esc(MESL[qp(k).m - 1])} (${esc(qLabel(sib))})</label>` : ''}
-    <div data-movewrap${e.done || e.skip || isDD ? ' hidden' : ''}><button type="button" class="btn sm" data-x="move">Pagar en otra quincena…</button></div></div>` : ''}
+    <div data-movewrap${e.done || e.skip || isDD ? ' hidden' : ''} class="acts" style="margin-top:0"><button type="button" class="btn sm" data-x="part">Pagar solo una parte…</button><button type="button" class="btn sm" data-x="move">Pagar en otra quincena…</button></div></div>` : ''}
     <details${e.parts.length ? ' open' : ''}${law ? ' hidden' : ''}><summary>Desglose (opcional)</summary><div class="parts">${e.parts.map(partRow).join('')}</div><div class="pacts"><button type="button" class="btn sm" data-x="addrow" data-box=".parts">+ Concepto</button><span class="psum"></span><button type="button" class="lnk" data-x="usesum">Usar la suma como monto</button></div></details>
     <label class="f">Nota<textarea name="note" rows="2" maxlength="300">${esc(e.note)}</textarea></label>
     ${t0 && !law ? '<label class="cb"><input type="checkbox" name="tpl"> Guardar también en el gasto fijo, para las próximas quincenas</label>' : ''}
@@ -1986,6 +2025,7 @@ function expEditor(k, id, preset = {}) {
       f.dd.addEventListener('change', () => { if (f.dd.checked && !f.pay.value) f.pay.value = salAcc() || ''; if (f.tpl) f.tpl.checked = true; upd(); });
       p.addEventListener('click', ev => {
         if (ev.target.closest('[data-x=del]')) delExp(k, e0.id);
+        if (ev.target.closest('[data-x=part]')) { closeSheet(); payDialog(k, e0.id, 'exp', true); }
         if (ev.target.closest('[data-x=move]')) { closeSheet(); moveDialog(k, e0.id); }
         if (ev.target.closest('[data-x=calc]')) { f.amount.value = amtIn(calc); upd(); }
       });
@@ -2089,9 +2129,11 @@ function moveDialog(k, id) {
 function moveExp(k, id, B) {
   const e = getQ(k).exp.find(x => x.id === id); if (!e || !okKey(B) || B === k) return;
   const origin = e.mvFrom || k, origId = e.mvFrom ? e.mvId : id;
-  change([...new Set([k, B, origin])], () => {
+  change([...new Set([k, B, origin, e.pk].filter(Boolean))], () => {
     const qa = ensureQ(k), it = qa.exp.find(x => x.id === id), qo = ensureQ(origin), src = qo.exp.find(x => x.id === origId);
-    const copy = {id: nid('m'), tpl: null, name: it.name, cat: it.cat, dd: false, amount: it.amount, acc: it.acc, to: it.to, done: false, date: null, due: it.due, dueSet: !!it.due, note: it.note, parts: clone(it.parts), ed: false, accSet: false, auto: false, at: 0, skip: false, why: '', mv: null, mvFrom: origin, mvId: origId};
+    const copy = {id: nid('m'), tpl: null, name: it.name, cat: it.cat, dd: false, amount: it.amount, acc: it.acc, to: it.to, done: false, date: null, due: it.due, dueSet: !!it.due, note: it.note, parts: clone(it.parts), ed: false, accSet: false, auto: false, at: 0, skip: false, why: '', mv: null, mvFrom: origin, mvId: origId, pt: it.pt, pr: it.pr, pk: it.pk, pi: it.pi};
+    const sibQ = it.pi && it.pk ? ensureQ(it.pk) : null, sibI = sibQ ? sibQ.exp.find(x => x.id === it.pi) : null; // el pago parcial ligado apunta ahora a la nueva copia
+    if (sibI) { sibI.pk = B; sibI.pi = B === origin && src ? src.id : copy.id; }
     if (k !== origin) qa.exp = qa.exp.filter(x => x !== it); // la copia sale de donde estaba
     if (B === origin) { // vuelve a su quincena original
       if (src) Object.assign(src, {skip: false, mv: null, why: '', amount: it.amount, acc: it.acc, to: it.to, note: it.note, parts: clone(it.parts), due: it.due});
