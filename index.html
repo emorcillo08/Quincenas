@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f2d5c">
-<!-- quincenas-web: inicio · versión 20261220-1301 · este bloque solo va en la versión web (no en la app de Claude) -->
+<!-- quincenas-web: inicio · versión 20261220-2230 · este bloque solo va en la versión web (no en la app de Claude) -->
 <meta name="description" content="Lleva lo que cobras y lo que pagas cada quincena, desde qué cuenta sale cada pago y cuánto te queda en cada una.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.12">
+<meta name="quincenas-version" content="4.13">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,15 +174,21 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .gst{padding-left:20px;display:grid;gap:6px;color:var(--ink2);font-size:14px;margin:0}
 .cta2 svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .inb .card{border-left:4px solid var(--red)}
+.inb .it .nm{min-width:0}
 .inb .it .nm small{white-space:normal}
 .inb .it .btn{flex:none}
+.inb .it .del{flex:none;width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--ink3);border-radius:6px;padding:0}
+.inb .it .del:hover{background:#fdeced;color:var(--red)}
+.inb .it .del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inb .lbl>span{white-space:normal}
+.inb .dall{display:flex;justify-content:flex-end;margin-top:8px}
 .inic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fdeced;color:var(--red)}
 .inic svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .inhd{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;margin-bottom:14px;border-radius:6px;background:#f6f7fb;border:1px solid var(--line2)}
 .inhd b{font-weight:700}
 .inhd .num{font-weight:700;font-size:18px;color:var(--navy)}
 .inhd small{grid-column:1/-1;font-size:13px;color:var(--ink3)}
-@media (max-width:520px){.inb .it .btn{display:none}}
+@media (max-width:520px){.inb .it .btn{display:none}.inb .it .amt{min-width:0}}
 .cta svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
 .cta:active,.btn:active,.tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:600;white-space:nowrap;box-shadow:2px 2px 0 var(--sh)}
@@ -620,6 +626,7 @@ const LAW_RE = /seguro social|seguro educativo|seg\.? ?soc|seg\.? ?educ|\bcss\b|
 const VIEWS = ['inicio', 'quincena', 'cuentas', 'plan', 'metas', 'historial', 'ajustes'];
 const KIND = {ing: 'Ingreso', pag: 'Pago', tra: 'Transferencia', aju: 'Ajuste'};
 const IC = {
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   prev: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -1239,6 +1246,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.13', '2026-12-20', 'Compras detectadas: cada movimiento tiene un botón para borrarlo y, si hay varios, «Borrar todos». Siempre puedes deshacer.'],
   ['4.12', '2026-12-20', 'Pagos parciales: al pagar puedes decir cuánto pagaste (por ejemplo $130 de un regalo de $200) y lo que falta queda pendiente para esta quincena o para otra. Se ve como «Pago parcial» (con el gancho en naranja mientras falte pagar el resto) y «Resto», y si desmarcas lo pagado, se junta de nuevo.'],
   ['4.11', '2026-12-16', 'Lo que quedó sin marcar en quincenas pasadas ya no cuenta en tus saldos al cierre, y puedes decir si ya está en tu saldo o no se hizo. Las compras con tarjeta no suman en Gastos ni en el Restante: cuenta el abono. Reconozco el pago de una tarjeta por su nombre, una cuenta puede tener varios últimos 4 dígitos, los débitos genéricos (ACH, transferencia) no aprenden categoría y los descuentos directos que ya no se aplican solos pasan a Por pagar.'],
   ['4.10', '2026-12-16', '«Después de pagar todo» muestra solo las cuentas donde recibes ingresos, sin tarjetas, con el total más pequeño.'],
@@ -3054,10 +3062,11 @@ function mailBox() {
 function inboxBlock() {
   const xs = inList();
   if (!xs.length) return '';
-  const row = x => { if (!inMoney(x)) return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(x.kind === 'gmail' ? 'Gmail: confirma el reenvío' : x.merchant)}</b><small>${x.kind === 'gmail' ? (x.code ? 'Código ' + esc(x.code) : 'Abre para ver cómo confirmarlo') : esc((x.from ? 'De ' + x.from + ' · ' : '') + 'no lo reconocí')}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Ver</button></li>`;
-    const a = inAcc(x); return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(titleCase(x.merchant))}</b><small>${esc(inCard(x))} · ${esc(inWhen(x))} · ${a ? esc(aName(a)) : '<span class="w">elige la cuenta</span>'}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Revisar</button><span class="amt num">${money(x.amount)}</span></li>`; };
+  const del = x => `<button type="button" class="del" data-a="in-del" data-id="${esc(x.id)}" aria-label="Borrar ${esc(inMoney(x) ? titleCase(x.merchant) + ' ' + money(x.amount) : 'este aviso')}" title="Borrar">${IC.trash}</button>`;
+  const row = x => { if (!inMoney(x)) return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(x.kind === 'gmail' ? 'Gmail: confirma el reenvío' : x.merchant)}</b><small>${x.kind === 'gmail' ? (x.code ? 'Código ' + esc(x.code) : 'Abre para ver cómo confirmarlo') : esc((x.from ? 'De ' + x.from + ' · ' : '') + 'no lo reconocí')}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Ver</button>${del(x)}</li>`;
+    const a = inAcc(x); return `<li class="it"><span class="inic" aria-hidden="true">${IC.mail}</span><button type="button" class="nm" data-a="in-open" data-id="${esc(x.id)}"><b>${esc(titleCase(x.merchant))}</b><small>${esc(inCard(x))} · ${esc(inWhen(x))} · ${a ? esc(aName(a)) : '<span class="w">elige la cuenta</span>'}</small></button><button type="button" class="btn sm pri" data-a="in-open" data-id="${esc(x.id)}">Revisar</button><span class="amt num">${money(x.amount)}</span>${del(x)}</li>`; };
   const all = xs.every(x => x.kind === 'compra');
-  return `<section class="blk inb">${lbl(xs.length === 1 ? inWord(xs[0]) : `${xs.length} ${all ? 'compras detectadas' : 'movimientos detectados'}`, '<button type="button" class="more" data-a="in-paste">Pegar otro correo</button>')}<div class="card"><p class="ddnote">Llegaron por correo del banco. Revísalos para registrarlos en tu quincena.</p><ul class="list">${xs.map(row).join('')}</ul></div></section>`;
+  return `<section class="blk inb">${lbl(xs.length === 1 ? inWord(xs[0]) : `${xs.length} ${all ? 'compras detectadas' : 'movimientos detectados'}`, '<button type="button" class="more" data-a="in-paste">Pegar otro correo</button>')}<div class="card"><p class="ddnote">Llegaron por correo del banco. Revísalos para registrarlos en tu quincena.</p><ul class="list">${xs.map(row).join('')}</ul>${xs.length > 1 ? '<div class="dall"><button type="button" class="more" data-a="in-del-all">Borrar todos</button></div>' : ''}</div></section>`;
 }
 
 // Revisar una compra: nombre, monto, cuenta, categoría y fecha; al registrarla queda pagada en su quincena.
@@ -3191,6 +3200,18 @@ function inDiscard(id) {
   inDrop(id); render();
   toast(`Descartaste ${titleCase(x.merchant)} · ${money(x.amount)}`, () => { S.inbox[id] = x; persist('in-' + id); render(); toast('Listo, volvió a la lista'); });
 }
+// Borrar desde la lista (4.13): sin abrir el movimiento, con Deshacer. «Borrar todos» pide confirmación.
+function inRemove(ids) {
+  const gone = ids.map(id => [id, S.inbox[id]]).filter(g => g[1]);
+  if (!gone.length) return;
+  gone.forEach(([id]) => inDrop(id)); render();
+  const x = gone[0][1], msg = gone.length > 1 ? `Borraste ${gone.length} movimientos` : inMoney(x) ? `Borraste ${titleCase(x.merchant)} · ${money(x.amount)}` : 'Borraste el aviso';
+  toast(msg, () => { gone.forEach(([id, v]) => { S.inbox[id] = v; persist('in-' + id); }); render(); toast('Listo, volvió a la lista'); });
+}
+function inRemoveAll() {
+  const ids = inList().map(x => x.id);
+  ask('Borrar todos', `Se borran los ${ids.length} movimientos por revisar. No se registran en tu quincena; lo que ya registraste no cambia.`, 'Borrar todos', true).then(ok => { if (ok) inRemove(ids); });
+}
 // Pegar el texto del correo (mientras no llegan solos).
 function inPaste() {
   sheet('Pegar correo del banco', `<form id="sf" novalidate><p class="ferr" hidden></p>
@@ -3290,6 +3311,7 @@ const ACT = {
   'app-check': () => checkUpdate(true), 'app-update': () => appUpdate(),
   'in-open': d => { closeSheet(); const x = S.inbox[d.id]; if (x && !inMoney(x)) inOther(d.id); else inSheet(d.id); },
   'mail-addr': d => mailAddr(d.act), 'mail-guide': () => mailGuide(), 'mail-copy': () => copyTxt(S.buzon?.address || ''), 'in-paste': () => inPaste(),
+  'in-del': d => inRemove([d.id]), 'in-del-all': () => inRemoveAll(),
   'merch-clear': () => ask('Olvidar categorías por comercio', 'Las próximas compras detectadas vuelven a proponer «Otros» hasta que elijas otra vez su categoría. Lo que ya registraste no cambia.', 'Olvidar').then(ok => { if (ok) { S.cfg.merch = {}; persistCfg(); render(); toast('Listo'); } }),
   export: () => exportJson(), import: () => $('#importFile').click(), csv: () => exportCsv(),
   install: () => { S.desktop?.install?.request().then(r => { if (r === 'installed') { S.canInstall = false; render(); } }).catch(() => toast('No se pudo instalar ahora.')); },
