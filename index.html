@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.13">
+<meta name="quincenas-version" content="4.14">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,6 +162,8 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 4
 .after button b{font-weight:600;white-space:nowrap;text-align:right}
 .after small{grid-column:1/-1;font-size:13px;color:var(--ink3)}
 .after .an2{font-size:13px;color:var(--orange);font-weight:600;margin-top:4px}
+.after .an3{font-size:13px;color:var(--ink3);margin-top:6px;line-height:1.45}
+.after .an3 b{font-weight:600;color:var(--ink2);white-space:nowrap}
 
 /* botones */
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:6px;background:var(--navy);color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--navy2);margin:0 0 24px}
@@ -929,6 +931,18 @@ function projectTo(K, b = balances()) {
   for (const r of Object.values(rows)) r.end = r2(r.now + r.inn - r.out);
   return rows;
 }
+// Quincena futura K (4.14, a pedido de Mundi): projectTo suma lo libre de cada quincena de aquí a K como si se quedara en la
+// cuenta, pero lo libre se gasta. En una quincena futura «Después de pagar» muestra solo lo de esa quincena: por cuenta, lo que
+// entra menos lo que sale en K (marcado o no, como el Restante). save = projectTo (lo que tendrías si guardaras todo lo libre).
+function qOwn(K) {
+  const rows = {}, mk = id => rows[id] ??= {id, inn: 0, out: 0}, q = getQ(K);
+  for (const a of liveAccs()) mk(a.id);
+  for (const i of q.inc) { const r = mk(accById(i.acc) ? i.acc : ''); r.inn = r2(r.inn + i.amount); }
+  for (const e of q.exp) if (!e.skip) { const r = mk(accById(e.acc) ? e.acc : ''); r.out = r2(r.out + e.amount); if (e.to && accById(e.to)) { const t = mk(e.to); t.inn = r2(t.inn + e.amount); } }
+  const all = projectTo(K);
+  for (const r of Object.values(rows)) { r.end = r2(r.inn - r.out); r.save = all[r.id]?.end ?? 0; }
+  return rows;
+}
 function overdueList() {
   const cur = curQ(), out = [];
   for (const k of qRange(firstKey(), qPrev(cur))) {
@@ -1246,6 +1260,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.14', '2026-12-21', '«Después de pagar todo» en una quincena futura ya no suma lo libre de las quincenas de en medio como si lo ahorraras: muestra solo lo que te sobra de esa quincena en cada cuenta (lo que entra menos lo que sale). Debajo ves cuánto tendrías si guardaras todo lo libre.'],
   ['4.13', '2026-12-20', 'Compras detectadas: cada movimiento tiene un botón para borrarlo y, si hay varios, «Borrar todos». Siempre puedes deshacer.'],
   ['4.12', '2026-12-20', 'Pagos parciales: al pagar puedes decir cuánto pagaste (por ejemplo $130 de un regalo de $200) y lo que falta queda pendiente para esta quincena o para otra. Se ve como «Pago parcial» (con el gancho en naranja mientras falte pagar el resto) y «Resto», y si desmarcas lo pagado, se junta de nuevo.'],
   ['4.11', '2026-12-16', 'Lo que quedó sin marcar en quincenas pasadas ya no cuenta en tus saldos al cierre, y puedes decir si ya está en tu saldo o no se hizo. Las compras con tarjeta no suman en Gastos ni en el Restante: cuenta el abono. Reconozco el pago de una tarjeta por su nombre, una cuenta puede tener varios últimos 4 dígitos, los débitos genéricos (ACH, transferencia) no aprenden categoría y los descuentos directos que ya no se aplican solos pasan a Por pagar.'],
@@ -1332,22 +1347,26 @@ function qNavLabel(k, withToday = true) {
   return `<div class="lbl"><span>Quincena ${rel}</span><i class="ln"></i><div class="qn">${withToday && k !== cur ? '<button type="button" class="btn sm" data-a="qtoday">Hoy</button>' : ''}<button type="button" class="ib" data-a="qprev" aria-label="Quincena anterior">${IC.prev}</button><button type="button" class="ib" data-a="qnext" aria-label="Quincena siguiente">${IC.next}</button></div></div>`;
 }
 // Lo que queda en las cuentas donde llegan los ingresos de la quincena (sin tarjetas) después de pagar todo (hoy + por recibir − por pagar).
+// En una quincena futura (4.14) muestra solo lo de esa quincena, sin sumar lo libre de las de en medio: ver qOwn.
 function afterPay(k, q) {
   if (k < curQ()) return '';
   const ex = payable(q), src = new Set(q.inc.map(i => i.acc)), accs = liveAccs().filter(a => !isCard(a) && src.has(a.id));
   if (!accs.length) return '';
-  const p = projectTo(k), known = accs.filter(a => a.open !== null), tot = sum(known, a => p[a.id].end);
+  const fut = k > projFrom(), p = fut ? qOwn(k) : projectTo(k), known = accs.filter(a => a.open !== null), tot = sum(known, a => p[a.id].end);
+  const save = fut ? sum(known, a => p[a.id].save) : 0;
   const noAcc = sum(ex.filter(e => !e.done && !accById(e.acc)), e => e.amount);
   const row = a => {
     const r = p[a.id], head = `<li><button type="button" data-a="funds" data-k="${esc(k)}" data-id="${esc(a.id)}"><span class="an">${esc(aName(a))}</span>`;
     if (a.open === null) return `${head}<b>—</b><small>Falta el saldo de hoy</small></button></li>`;
+    if (fut) return `${head}<b class="num${r.end < 0 ? ' r' : ''}">${money(r.end)}</b><small>Entra ${money(r.inn)} · ${r.out ? `sale ${money(r.out)}` : 'no sale nada'}${r.end < 0 ? ` · usa ${money(-r.end)} de lo que ya tengas ahí` : ''}</small></button></li>`;
     const flow = `${r.inn ? ` · entra ${money(r.inn)}` : ''}${r.out ? ` · por pagar ${money(r.out)}` : ' · nada por pagar'}`;
     return `${head}<b class="num${isLow(a, r.end) ? ' r' : ''}">${money(r.end)}</b><small>Hoy ${money(r.now)}${flow}</small></button></li>`;
   };
   return `<div class="after">
-    <p class="ah"><span>Después de pagar todo te quedaría</span>${known.length ? `<b class="num${tot < 0 ? ' r' : ''}">${money(tot)}</b>` : ''}</p>
+    <p class="ah"><span>Después de pagar ${fut ? 'esta quincena' : 'todo'} te quedaría</span>${known.length ? `<b class="num${tot < 0 ? ' r' : ''}">${money(tot)}</b>` : ''}</p>
     <ul>${accs.map(row).join('')}</ul>
     ${noAcc ? `<p class="an2">Falta restar ${money(noAcc)} de pagos sin cuenta.</p>` : ''}
+    ${fut && known.length ? `<p class="an3">Es solo lo de esta quincena: no suma lo libre de las quincenas de aquí a esta, porque se gasta. Si lo guardaras todo, al cierre tendrías <b class="num">${money(save)}</b> en estas cuentas.</p>` : ''}
   </div>`;
 }
 function statCard(k, q, detail) {
