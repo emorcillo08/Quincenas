@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.14">
+<meta name="quincenas-version" content="4.15">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -415,6 +415,8 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 .setup li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;color:var(--ink2)}
 .setup .head{display:flex;align-items:center;gap:10px}
 .setup .head b{flex:1;color:var(--navy)}
+.isrsum{display:grid;gap:6px;margin:0 0 14px}.isrsum p{margin:0}.isrsum .w{color:#a35a00}
+.isrt{width:100%;margin-bottom:12px}.isrt td,.isrt th{text-align:right}.isrt th[scope=row],.isrt thead th:first-child{text-align:left}.isrt tr.off td{color:#a3262b;font-weight:600}.isrt tr.nrev td{color:var(--ink3)}.isrt tr.cur th{font-weight:700}
 .alist{list-style:none;padding:0;display:grid;gap:10px}
 .alist li{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
 .alist .aacts{display:flex;align-items:center;gap:4px;flex:none}
@@ -614,8 +616,10 @@ const KIND_INC = [['sal', 'Salario en Panamá'], ['int', 'Salario internacional'
    - Seguro Social: 9.75% del salario y de los gastos de representación; 7.25% sobre el décimo (Ley 51 de 2005 y Ley 462 de 2025).
    - Seguro Educativo: 1.25% del salario; no se cobra sobre los gastos de representación ni sobre el décimo.
    - Renta del salario: tabla del art. 700 del Código Fiscal sobre el salario del año con el décimo (salario × 13): exento hasta $11,000,
-     15% de lo que pasa de $11,000 hasta $50,000 y $5,850 + 25% de lo que pasa de $50,000. El décimo de los gastos de representación suma aquí.
-   - Renta de los gastos de representación, aparte y sin sumarse al salario: 10% hasta $25,000 al año y $2,500 + 15% de lo que pasa.
+     15% de lo que pasa de $11,000 hasta $50,000 y $5,850 + 25% de lo que pasa de $50,000.
+   - Renta de los gastos de representación, aparte y sin sumarse al salario (gastos × 13): 10% hasta $25,000 al año y $2,500 + 15% de lo que pasa.
+   - Décimo (4.15): cada partida se reparte entre las dos tablas según cuánto pesa cada parte en el mes (salario y gastos de
+     representación), como lo calcula la planilla. Hasta la 4.14 todo el décimo iba con la tabla del salario.
    La renta del año se reparte entre los pagos según cuánto pesa cada uno (tasa efectiva), como hace la planilla al dividir entre 13.
    El décimo se paga en tres partidas (15 de abril, 15 de agosto y 15 de diciembre): cada una, lo ganado en cuatro meses ÷ 12. */
 const LAWR = {css: 0.0975, cssDec: 0.0725, se: 0.0125};
@@ -707,7 +711,7 @@ function normQ(q, k, cfg = S.cfg) {
   const exp = arr(q.exp).filter(e => idOk(e?.id)).map(e => {
     const dd = old ? wasDD(e) : !!e.dd, t = old && dd && e.tpl ? cfg?.expenses.find(x => x.id === e.tpl) : null;
     const cat = old && dd ? (t ? t.cat : ddCat(e.name, ids)) : (idOk(e.cat) || 'otr');
-    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId), of: idOk(e.of), pt: r2(e.pt), pr: !!e.pr, pk: okKey(e.pk) ? e.pk : null, pi: idOk(e.pi)}; // of: ingreso del que sale este descuento de ley
+    const o = {id: e.id, tpl: idOk(e.tpl), name: str(e.name, 'Gasto'), cat, dd, amount: r2(e.amount), acc: idOk(e.acc), to: e.ded ? null : idOk(e.to), done: !!e.done, date: okDate(e.date) ? e.date : null, due: okDate(e.due) ? e.due : null, dueSet: !!e.dueSet, note: str(e.note), parts: parts(e.parts), ed: !!e.ed, accSet: !!e.accSet, auto: !!e.auto, at: Number(e.at) || 0, skip: !!e.skip || okKey(e.mv), why: str(e.why), mv: okKey(e.mv) ? e.mv : null, mvFrom: okKey(e.mvFrom) ? e.mvFrom : null, mvId: idOk(e.mvId), of: idOk(e.of), pt: r2(e.pt), pr: !!e.pr, tal: !!e.tal, pk: okKey(e.pk) ? e.pk : null, pi: idOk(e.pi)}; // of: ingreso del que sale este descuento de ley
     if (e.ded && !o.done) { const li = inc.find(i => i.id === e.ded); if (li?.done) { o.done = true; o.date = li.date; o.auto = true; } }
     if (o.done) { o.skip = false; o.mv = null; } // un pago hecho nunca queda como "no se paga" ni "pasado"
     return o;
@@ -762,8 +766,9 @@ const lawMonth = (t, a, b) => t.sched === 'both' ? r2(a + b) : t.sched === 'q1' 
 // Lo del año: salario y gastos de representación del mes, partida del décimo y la tasa efectiva de renta de cada tabla.
 function lawRates(t) {
   const sm = lawMonth(t, t.a1, t.a2), gm = lawMonth(t, t.g1, t.g2), dec = t.dec ? r2((sm + gm) / 3) : 0;
-  const base = r2(12 * sm + 3 * dec), gy = r2(12 * gm);
-  return {sm, gm, dec, base, gy, isrY: r2(isrSal(base)), isrGY: r2(isrGR(gy)), rS: base > 0 ? isrSal(base) / base : 0, rG: gy > 0 ? isrGR(gy) / gy : 0};
+  const fS = sm + gm > 0 ? sm / (sm + gm) : 1; // parte del décimo que va con la tabla del salario (el resto, con la de gastos de representación)
+  const base = r2(12 * sm + 3 * dec * fS), gy = r2(12 * gm + 3 * dec * (1 - fS));
+  return {sm, gm, dec, fS, base, gy, isrY: r2(isrSal(base)), isrGY: r2(isrGR(gy)), rS: base > 0 ? isrSal(base) / base : 0, rG: gy > 0 ? isrGR(gy) / gy : 0};
 }
 // Un descuento sobre un pago: s = salario (en el décimo, la partida) y g = gastos de representación.
 function lawCalc(t, R, k, s, g) {
@@ -773,7 +778,7 @@ function lawCalc(t, R, k, s, g) {
   if (k === 'isr') return L.isr ? r2(s * R.rS) : 0;
   if (k === 'isrg') return L.isrGr ? r2(g * R.rG) : 0;
   if (k === 'dcss') return L.css ? r2(s * LAWR.cssDec) : 0;
-  if (k === 'disr') return L.isr ? r2(s * R.rS) : 0;
+  if (k === 'disr') return r2((L.isr ? s * R.fS * R.rS : 0) + (L.isrGr ? s * (1 - R.fS) * R.rG : 0));
   return 0;
 }
 // Plantillas calculadas: un gasto fijo «descuento directo» por cada descuento de ley y, si recibe décimo, un ingreso el 15 de abril,
@@ -821,8 +826,68 @@ function lawWhy(d, par) {
   if (k === 'isr') return `${pctTxt(R.rS)} de ${money(s)}: la renta del año (${money(R.isrY)}) repartida entre tus pagos`;
   if (k === 'isrg') return `${pctTxt(R.rG)} de ${money(g)} de gastos de representación`;
   if (k === 'dcss') return `7.25% de la partida de ${money(s)}`;
-  if (k === 'disr') return `${pctTxt(R.rS)} de la partida de ${money(s)}`;
+  if (k === 'disr') return R.fS < 1 ? `${pctTxt(R.rS)} de ${money(s * R.fS)} (parte del salario) y ${pctTxt(R.rG)} de ${money(s * (1 - R.fS))} (parte de gastos de representación)` : `${pctTxt(R.rS)} de la partida de ${money(s)}`;
   return 'calculado de tu salario';
+}
+/* ---------- control de renta (4.15, a pedido de Mundi) ---------- */
+// Compara, quincena por quincena, la renta que te retienen (lo que dice tu talonario) con la que te toca según la tabla de la DGI,
+// y estima cuánto quedaría por descontar (o a tu favor) al cierre del año. Una renta cuenta como revisada cuando marcas «Revisado
+// con mi talonario» o cuando cambias su monto; las que no revisaste se toman como lo calculado. La renta del año sale de lo que
+// cobras de verdad en cada quincena (si cambias el salario de una quincena, por vacaciones por ejemplo, entra en la cuenta).
+const ISRK = ['isr', 'isrg', 'disr'];
+const ISR_TOL = 1, ISR_ALERT = 20; // diferencia que marca una quincena y la que dispara el aviso del año
+const isrSals = () => S.cfg.incomes.filter(t => t.kind === 'sal' && (t.law.isr || t.law.isrGr));
+const isrItem = e => { if (e.skip || !e.tpl || !isLawId(e.tpl)) return null; const d = expTpl(e.tpl); return d?.law && ISRK.includes(d.law.k) ? d : null; };
+const isrRev = e => !!(e.tal || e.ed);
+function isrCtl(y) {
+  const sals = isrSals(); if (!sals.length) return null;
+  const ids = new Set(sals.map(t => t.id)), L = {isr: sals.some(t => t.law.isr), isrGr: sals.some(t => t.law.isrGr)}, cur = curQ(), rows = [];
+  let yS = 0, yG = 0;
+  for (let m = 1; m <= 12; m++) for (const h of [1, 2]) {
+    const k = qk(y, m, h), q = getQ(k);
+    for (const i of q.inc) { // lo que cobras: salario y gastos de representación; cada partida del décimo, repartida como el mes
+      const tid = String(i.tpl || '').split('~')[0]; if (!ids.has(tid)) continue;
+      if (String(i.tpl).endsWith('~dec')) { const f = lawRates(realInc(tid)).fS; yS += i.amount * f; yG += i.amount * (1 - f); }
+      else { yS += i.amount - (i.gr || 0); yG += i.gr || 0; }
+    }
+    let ex = 0, re = 0, n = 0, rv = 0;
+    for (const e of q.exp) {
+      const d = isrItem(e); if (!d || !ids.has(d.law.inc)) continue;
+      const par = incOf(q, d.law.of), calc = par ? lawAmt(d, par) : e.amount;
+      n++; ex += calc; if (isrRev(e)) { rv++; re += e.amount; } else re += calc;
+    }
+    if (n) rows.push({k, ex: r2(ex), re: r2(re), rev: rv === n, some: rv > 0, past: k <= cur, d: r2(re - ex)});
+  }
+  const isrY = r2((L.isr ? isrSal(yS) : 0) + (L.isrGr ? isrGR(yG) : 0));
+  const R = rows.filter(r => r.rev), reRev = sum(R, r => r.re), exRev = sum(R, r => r.ex), exLeft = sum(rows.filter(r => !r.rev), r => r.ex);
+  return {y, rows, isrY, exTot: sum(rows, r => r.ex), reRev, exRev, dev: r2(reRev - exRev), saldo: r2(isrY - reRev - exLeft),
+    nRev: R.length, pend: rows.filter(r => r.past && !r.rev).length, off: R.filter(r => Math.abs(r.d) >= ISR_TOL)};
+}
+// Aviso del año en curso: cuando lo retenido se aleja de lo que toca (o la última quincena revisada no cuadra).
+function isrAlert() {
+  const c = isrCtl(qp(curQ()).y); if (!c || !c.nRev) return null;
+  const last = c.rows.filter(r => r.rev).pop(), lastOff = last && Math.abs(last.d) >= ISR_TOL;
+  if (Math.abs(c.dev) < ISR_ALERT && !lastOff) return null;
+  const t = Math.abs(c.dev) >= ISR_ALERT ? `Renta ${c.y}: en lo que va del año te retuvieron ${money(Math.abs(c.dev))} ${c.dev < 0 ? 'menos' : 'más'} de lo que toca` : `Renta: en la quincena del ${qLabel(last.k)} te retuvieron ${money(Math.abs(last.d))} ${last.d < 0 ? 'menos' : 'más'} de lo que toca`;
+  return {t, a: 'isr-ctl', l: 'Ver', key: `isr|${c.y}|${last.k}|${Math.round(c.dev)}`};
+}
+const isrSaldoTxt = c => Math.abs(c.saldo) < ISR_TOL ? 'la renta del año quedaría cubierta: no habría que descontarte nada más ni devolverte' : c.saldo > 0 ? `al cierre del año faltarían unos <b class="num">${money(c.saldo)}</b> por descontarte` : `te habrían retenido unos <b class="num">${money(-c.saldo)}</b> de más (a tu favor)`;
+function isrSheet(y) {
+  y = Number(y) || qp(curQ()).y;
+  const c = isrCtl(y);
+  if (!c) return sheet('Control de renta', `<p class="eq">Para usarlo, agrega tu salario en Panamá (con la renta marcada) en Ajustes › Ingresos fijos.</p>`, '<span class="sp"></span><button type="button" class="btn pri" data-a="close">Entendido</button>');
+  const cur = curQ(), devTxt = !c.nRev ? 'Aún no revisas ninguna quincena con tu talonario.' : Math.abs(c.dev) < ISR_TOL ? `En las ${plural(c.nRev, 'quincena revisada', 'quincenas revisadas')} te retuvieron lo que toca: <b class="num">${money(c.reRev)}</b>.` : `En las ${plural(c.nRev, 'quincena revisada', 'quincenas revisadas')} te retuvieron <b class="num">${money(c.reRev)}</b> y tocaba <b class="num">${money(c.exRev)}</b>: <b class="${c.dev < 0 ? 'neg' : ''}">${money(Math.abs(c.dev))} ${c.dev < 0 ? 'de menos' : 'de más'}</b>.`;
+  const row = r => `<tr class="${r.rev ? (Math.abs(r.d) >= ISR_TOL ? 'off' : '') : 'nrev'}${r.k === cur ? ' cur' : ''}"><th scope="row"><button type="button" class="lnk" data-a="qgo" data-k="${esc(r.k)}">${esc(qLabel(r.k))}</button></th><td>${money(r.ex)}</td><td>${r.rev ? money(r.re) : r.some ? 'a medias' : r.past ? 'sin revisar' : '—'}</td><td>${r.rev ? (Math.abs(r.d) < ISR_TOL ? 'cuadra' : money(r.d, true)) : ''}</td></tr>`;
+  sheet(`Control de renta ${y}`, `<div class="isrsum">
+      <p>Renta del año según lo que cobras: <b class="num">${money(c.isrY)}</b></p>
+      <p>${devTxt}</p>
+      <p>Si lo que falta se retiene como toca, ${isrSaldoTxt(c)}.</p>
+      ${c.pend ? `<p class="w">${plural(c.pend, 'quincena pasada', 'quincenas pasadas')} sin revisar.</p>` : ''}
+    </div>
+    <table class="stack isrt"><thead><tr><th>Quincena</th><th>Toca</th><th>Retenido</th><th>Diferencia</th></tr></thead><tbody>${c.rows.map(row).join('')}</tbody></table>
+    <p class="help">Para revisar una quincena: ábrela, toca «Impuesto sobre la renta» (y «Renta de gastos de representación» o «Renta del décimo», si los tienes), escribe lo que dice tu talonario si es distinto y marca «Revisado con mi talonario». «Toca» es la renta de cada pago según la tabla de la DGI.</p>`,
+    `<button type="button" class="btn sm" data-x="py">${IC.prev}${y - 1}</button><button type="button" class="btn sm" data-x="ny">${y + 1}${IC.next}</button><span class="sp"></span><button type="button" class="btn pri" data-a="close">Cerrar</button>`,
+    p => p.addEventListener('click', ev => { if (ev.target.closest('[data-x=py]')) isrSheet(y - 1); if (ev.target.closest('[data-x=ny]')) isrSheet(y + 1); }), true);
 }
 // Fecha límite: el día del gasto fijo (o el día de pago de la tarjeta a la que abona), la primera vez que llega desde el día de pago de la quincena.
 const cardDue = id => { const a = accById(id); return isCard(a) ? a.dueDay : null; };
@@ -1058,6 +1123,7 @@ function alerts(all) {
   if (nb) a.push({t: `Falta el saldo de hoy de ${plural(nb, 'cuenta', 'cuentas')}`, a: 'setup-bal', l: 'Ingresar', key: `bal|${nb}`});
   const na = S.cfg.incomes.filter(t => !ended(t) && !accById(t.acc)).length + S.cfg.expenses.filter(t => !ended(t) && !accById(t.acc)).length;
   if (liveAccs().length && na) a.push({t: `${plural(na, 'ingreso o gasto fijo', 'ingresos y gastos fijos')} sin cuenta`, a: 'setup-acc', l: 'Asignar', key: `acc|${na}`});
+  const ia = isrAlert(); if (ia) a.push(ia);
   for (const x of lowBanks(cur)) a.push({t: isCard(x.a) ? `Te pasas del límite de ${aName(x.a)}: ${qd(x.a, x.end)} al cierre del ${qLabel(cur)}${limTxt(x.a)}` : `No te alcanza en ${aName(x.a)}: quedaría en ${money(x.end)} al cierre del ${qLabel(cur)}`, a: 'funds', k: cur, id: x.a.id, l: 'Ver', key: `low|${x.a.id}|${cur}`});
   return all ? a : a.filter(x => !isDis(x.key));
 }
@@ -1260,6 +1326,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.15', '2026-12-22', 'Control de renta: compara quincena por quincena la renta que te retienen (lo que dice tu talonario) con la que te toca, y te dice cuánto quedaría por descontar o a tu favor en diciembre. Avisa si una quincena no cuadra. La renta del décimo ahora se calcula como en la planilla: la parte de los gastos de representación va con su propia tabla.'],
   ['4.14', '2026-12-21', '«Después de pagar todo» en una quincena futura ya no suma lo libre de las quincenas de en medio como si lo ahorraras: muestra solo lo que te sobra de esa quincena en cada cuenta (lo que entra menos lo que sale). Debajo ves cuánto tendrías si guardaras todo lo libre.'],
   ['4.13', '2026-12-20', 'Compras detectadas: cada movimiento tiene un botón para borrarlo y, si hay varios, «Borrar todos». Siempre puedes deshacer.'],
   ['4.12', '2026-12-20', 'Pagos parciales: al pagar puedes decir cuánto pagaste (por ejemplo $130 de un regalo de $200) y lo que falta queda pendiente para esta quincena o para otra. Se ve como «Pago parcial» (con el gancho en naranja mientras falte pagar el resto) y «Resto», y si desmarcas lo pagado, se junta de nuevo.'],
@@ -1406,7 +1473,7 @@ function viewInicio() {
     ['nav-ajustes', 'list', 'r', 'Gastos fijos', 'Lo que pagas cada quincena'],
     ['nav-ajustes', 'bank', 'r', 'Ingresos fijos', 'Dónde y cuánto cobras'],
   ];
-  return `${setupCard()}${overdueBanner()}
+  return `${setupCard()}${overdueBanner()}${isrBanner()}
   <div class="cols"><div>
     ${inboxBlock()}
     <section class="blk">${qNavLabel(k)}${statCard(k, q)}</section>
@@ -1537,6 +1604,7 @@ function expRow(q, e, k, o = {}) {
   const isDD = e.dd, meta = [], to = accById(e.to);
   if (e.due && !e.done) meta.push(dueTag(e.due));
   if (isDD) meta.push('<span class="tag">Desc. directo</span>');
+  const ir = isrItem(e); if (ir && isrRev(e)) { const par = incOf(q, ir.law.of), c = par ? lawAmt(ir, par) : e.amount; meta.push(Math.abs(e.amount - c) >= ISR_TOL ? `<span class="w">toca ${money(c)}</span>` : 'revisado'); }
   if (!e.skip && onCard(e)) meta.push('<span class="tag tcard">Con tarjeta</span>');
   if (o.due && k !== S.sel) meta.push('quincena del ' + esc(qLabel(k)));
   if (e.mvFrom) meta.push('viene de ' + esc(qWord(e.mvFrom)));
@@ -1591,6 +1659,11 @@ function overdueBanner(k) {
   const n = od.reduce((s, x) => s + x.n, 0), last = od[od.length - 1], key = `od2|${last.k}|${n}`; // od2 (4.11): los descartados antes vuelven una vez, ahora con opciones para resolverlos
   if (isDis(key)) return '';
   return `<div class="alert"><span>${n === 1 ? 'Hay 1 movimiento' : `Hay ${n} movimientos`} sin marcar en ${od.length === 1 ? 'la quincena del ' + qLabel(last.k) : od.length + ' quincenas anteriores'}.</span><button type="button" class="btn sm" data-a="qgo" data-k="${esc(last.k)}">Revisar</button><button type="button" class="icbtn adis" data-a="od-open" aria-label="Resolver o descartar este aviso" title="Resolver o descartar este aviso">${IC.x}</button></div>`;
+}
+// Control de renta (4.15): el aviso del año también sale en Inicio, y se descarta con × como los demás.
+function isrBanner() {
+  const x = isrAlert(); if (!x || isDis(x.key)) return '';
+  return `<div class="alert"><span>${esc(x.t)}.</span><button type="button" class="btn sm" data-a="isr-ctl">Ver el control de renta</button><button type="button" class="icbtn adis" data-a="alert-dis" data-v="${esc(x.key)}" aria-label="Descartar este aviso" title="Descartar este aviso">${IC.x}</button></div>`;
 }
 /* ---------- movimientos sin marcar de quincenas pasadas (4.11, a pedido de Mundi) ---------- */
 // Ya no cuentan en las proyecciones. Al tocar × (o «Resolver») se dice qué pasó con ellos: «Ya están en mi saldo» los marca
@@ -1849,7 +1922,7 @@ function viewAjustes() {
   const ddCard = `<div class="card grp"><div class="ghx"><div class="ght"><b>Descuentos directos</b><small>${dds.length ? plural(dds.length, 'descuento', 'descuentos') + ' de varias categorías' : 'Ninguno todavía'}</small></div>${totHtml(catTot(dds), dds.length)}<button type="button" class="icbtn" data-a="tpl-exp-dd" aria-label="Agregar descuento directo">${IC.plus}</button></div><p class="ddnote"${dds.length ? '' : ' style="padding-bottom:4px"'}>Resumen de lo que te descuentan de la quincena; cada uno aparece también en su categoría. Se aplica solo al marcar recibida tu quincena en esa cuenta.</p>${dds.length ? `<ul class="list">${dds.map(t => tplRow(t, true)).join('')}</ul>` : `<button type="button" class="addrow" data-a="tpl-exp-dd">${IC.plus}Agregar descuento directo</button>`}</div>`;
   const expCards = c.cats.map(cat => { const items = fixed.filter(t => t.cat === cat.id), ndd = items.filter(t => t.dd).length; return `<div class="card grp"><div class="ghx"><div class="ght"><b>${esc(cat.name)}</b><small>${items.length ? plural(items.length, 'gasto', 'gastos') : 'Sin gastos'}${ndd ? ` · ${ndd === items.length ? (ndd === 1 ? 'es descuento directo' : 'todos son descuentos directos') : ndd === 1 ? '1 es descuento directo' : ndd + ' son descuentos directos'}` : ''}</small></div>${totHtml(catTot(items), items.length)}<button type="button" class="icbtn" data-a="cat-edit" data-id="${esc(cat.id)}" aria-label="Editar categoría ${esc(cat.name)}">${IC.edit}</button><button type="button" class="icbtn" data-a="tpl-exp-in" data-cat="${esc(cat.id)}" aria-label="Agregar gasto fijo en ${esc(cat.name)}">${IC.plus}</button></div>${items.length ? `<ul class="list">${items.map(t => tplRow(t, false)).join('')}</ul>` : ''}</div>`; }).join('');
   const bancos = `<section class="blk">${lbl('Bancos y cuentas', '<button type="button" class="more" data-a="acc-new">+ Nueva cuenta</button>')}<p class="note" style="margin:-4px 0 10px">Todas tus cuentas de ahorros, corrientes y tarjetas de crédito, agrupadas por banco. Toca una para cambiarla, ponerle su saldo inicial o archivarla.</p><div class="card"><ul class="list">${accRows || '<li class="empty">Aún no tienes cuentas.</li>'}</ul><button type="button" class="addrow" data-a="acc-new">${IC.plus}Agregar cuenta o tarjeta</button></div></section>`;
-  const ingresos = `<section class="blk">${lbl('Ingresos fijos', '<button type="button" class="more" data-a="tpl-inc">+ Agregar</button>')}<p class="note" style="margin:-4px 0 10px">Las cuentas donde recibes tu dinero cada quincena y cuánto. En un salario en Panamá calculo el Seguro Social, el Seguro Educativo, la renta y el décimo; el internacional llega completo.</p><div class="card"><ul class="list">${incRows || '<li class="empty">Aún no tienes ingresos fijos.</li>'}</ul><button type="button" class="addrow" data-a="tpl-inc">${IC.plus}Agregar ingreso fijo</button></div></section>`;
+  const ingresos = `<section class="blk">${lbl('Ingresos fijos', '<button type="button" class="more" data-a="tpl-inc">+ Agregar</button>')}<p class="note" style="margin:-4px 0 10px">Las cuentas donde recibes tu dinero cada quincena y cuánto. En un salario en Panamá calculo el Seguro Social, el Seguro Educativo, la renta y el décimo; el internacional llega completo.</p><div class="card"><ul class="list">${incRows || '<li class="empty">Aún no tienes ingresos fijos.</li>'}</ul><button type="button" class="addrow" data-a="tpl-inc">${IC.plus}Agregar ingreso fijo</button>${isrSals().length ? `<button type="button" class="addrow" data-a="isr-ctl">${IC.scale}Control de renta: lo retenido contra lo que toca</button>` : ''}</div></section>`;
   const avisos = `<section class="blk" id="avisos">${lbl('Avisos de pago')}<div class="card pad">
     <label class="f" style="margin-bottom:8px">Avisarme antes de la fecha límite<select id="warnSel" data-ch="warn">${opts(WARN.map(d => [d, plural(d, 'día', 'días') + ' antes']), c.ui.warn)}</select></label>
     <p class="note">Ponle fecha límite a tus gastos fijos, o el día de pago a tus tarjetas, y te aviso en la campana y en Inicio.</p>
@@ -2008,7 +2081,8 @@ function expEditor(k, id, preset = {}) {
     ${law ? `<p class="hint">Descuento de ley · ${esc(lawWhy(law, lpar))}</p>` : t0 ? `<p class="hint">Gasto fijo · ${esc(schedText(t0))}${cuota(e, k) ? ' · ' + esc(cuota(e, k)) : ''}</p>` : e0 ? '' : `<p class="hint">Quincena del ${esc(qLabelY(k))}</p>`}
     ${law ? `<input type="hidden" name="name" value="${esc(e.name)}"><input type="hidden" name="cat" value="${esc(e.cat)}"><input type="checkbox" name="dd" checked hidden><input type="hidden" name="to" value="">
     <label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(e.amount))}" placeholder="0.00" autocomplete="off"></label>
-    <p class="help" data-calcbox>${calc !== null ? `Calculado: <b class="num">${money(calc)}</b>. Cámbialo solo si tu talonario dice otra cosa. <button type="button" class="lnk" data-x="calc"${e.amount === calc ? ' hidden' : ''}>Usar el calculado</button>` : ''}</p>` : `<label class="f">Nombre<input name="name" value="${esc(e.name)}" maxlength="80" autocomplete="off" placeholder="${isDD ? 'Ej. Seguro Social' : 'Ej. Luz'}"></label>
+    <p class="help" data-calcbox>${calc !== null ? `Calculado: <b class="num">${money(calc)}</b>. Cámbialo solo si tu talonario dice otra cosa. <button type="button" class="lnk" data-x="calc"${e.amount === calc ? ' hidden' : ''}>Usar el calculado</button>` : ''}</p>
+    ${ISRK.includes(law.law.k) ? `<label class="cb"><input type="checkbox" name="tal"${isrRev(e) ? ' checked' : ''}> Revisado con mi talonario</label><p class="help" style="margin-top:-4px">Entra en el <button type="button" class="lnk" data-x="isr">control de renta de ${qp(k).y}</button>, que compara lo que te retienen con lo que toca.</p>` : ''}` : `<label class="f">Nombre<input name="name" value="${esc(e.name)}" maxlength="80" autocomplete="off" placeholder="${isDD ? 'Ej. Seguro Social' : 'Ej. Luz'}"></label>
     <div class="row2"><label class="f">Monto<input name="amount" inputmode="decimal" value="${esc(amtIn(e.amount))}" placeholder="0.00" autocomplete="off"></label><label class="f">Categoría<select name="cat">${catOpts(e.cat)}</select></label></div>
     <label class="cb"><input type="checkbox" name="dd"${isDD ? ' checked' : ''}> Descuento directo: me lo descuentan de la quincena</label>`}
     <label class="f"><span data-paylbl>${isDD ? 'Se descuenta de' : 'Se paga desde'}</span><select name="pay">${opts([['', 'Sin asignar'], ...accList(e.acc)], e.acc || '')}</select></label>
@@ -2055,6 +2129,7 @@ function expEditor(k, id, preset = {}) {
         if (ev.target.closest('[data-x=part]')) { closeSheet(); payDialog(k, e0.id, 'exp', true); }
         if (ev.target.closest('[data-x=move]')) { closeSheet(); moveDialog(k, e0.id); }
         if (ev.target.closest('[data-x=calc]')) { f.amount.value = amtIn(calc); upd(); }
+        if (ev.target.closest('[data-x=isr]')) isrSheet(qp(k).y);
       });
       f.addEventListener('submit', ev => {
         ev.preventDefault();
@@ -2068,7 +2143,7 @@ function expEditor(k, id, preset = {}) {
         const skip = !!f.skip?.checked, why = (f.why?.value || '').trim(), skipSib = skip && !!sibIt && !!f.skipSib?.checked;
         if (skip && !why) return formErr(p, 'Escribe por qué no se paga.');
         const isDone = !skip && f.done.checked, date = isDone ? (okDate(f.date.value) ? f.date.value : today()) : null;
-        const note = f.note.value.trim(), rep = f.rep?.value || '', updT = !!f.tpl?.checked;
+        const note = f.note.value.trim(), rep = f.rep?.value || '', updT = !!f.tpl?.checked, tal = !!f.tal?.checked;
         if (isDone && !acc) return formErr(p, dd ? 'Elige la cuenta de la que se descuenta.' : 'Elige la cuenta desde la que se pagó.');
         const t = e.tpl ? expTpl(e.tpl) : null, dueDay = due ? Number(due.slice(8)) : null;
         closeSheet();
@@ -2103,6 +2178,7 @@ function expEditor(k, id, preset = {}) {
               const base = expFrom(t, k), bp = t.law?.of ? incOf(qq, t.law.of) : null;
               if (bp) base.amount = lawAmt(t, bp); // un descuento de ley se compara con lo calculado sobre su ingreso
               it.ed = it.amount !== base.amount || it.note !== base.note || JSON.stringify(it.parts) !== JSON.stringify(base.parts);
+              if (f.tal) it.tal = tal || (bp && it.amount !== base.amount); // un monto distinto al calculado sale del talonario
               it.accSet = it.acc !== base.acc || it.to !== base.to;
               it.dueSet = it.due !== base.due;
             }
@@ -3317,7 +3393,7 @@ const ACT = {
   'inc-edit': d => incEditor(S.sel, d.id), 'inc-new': () => incEditor(S.sel, null),
   'acc-new': d => accEditor(null, {bank: d.bank || ''}), 'acc-edit': d => accEditor(d.id), 'acc-adj': d => adjDialog(d.id), 'acc-tr': d => trDialog(d.id), 'tr-new': () => trDialog(null), 'acc-book': d => bookDialog(d.id),
   'setup-bal': () => setupBalances(), 'setup-acc': () => setupAccounts(), 'setup-hide': () => { S.cfg.ui.hideSetup = true; persistCfg(); render(); toast('Los pendientes siguen en la campana de avisos'); },
-  alerts: () => { if (S.cfg) alertsSheet(); },
+  alerts: () => { if (S.cfg) alertsSheet(); }, 'isr-ctl': d => isrSheet(d.y),
   'tpl-inc': d => tplIncEditor(d.id || null), 'tpl-exp': d => tplExpEditor(d.id || null), 'tpl-exp-in': d => tplExpEditor(null, {cat: d.cat}), 'tpl-exp-dd': () => tplExpEditor(null, {dd: true}), 'cat-edit': d => catEditor(d.id || null),
   'meta-new': () => metaEditor(null), 'meta-edit': d => metaEditor(d.id), 'meta-tog': d => metaToggle(d.id), 'meta-up': d => metaMove(d.id, -1), 'meta-down': d => metaMove(d.id, 1), 'meta-flt': d => { S.mf = d.v || ''; render(); }, 'meta-alldone': () => { S.showDone = true; render(); },
   'avisos-cfg': () => { closeSheet(); go('ajustes'); setTimeout(() => $('#avisos')?.scrollIntoView({block: 'start'}), 60); },
