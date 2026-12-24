@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.15">
+<meta name="quincenas-version" content="4.16">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1326,6 +1326,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.16', '2026-12-24', 'Compras con tarjeta de Davivienda: la app ya lee el correo «Davivienda Alertas Panama» que llega cuando pagas con tu tarjeta débito, y registra la compra en la cuenta asociada. Para que lleguen solas, agrega el asunto «Davivienda Alertas» a tu regla de reenvío.'],
   ['4.15', '2026-12-22', 'Control de renta: compara quincena por quincena la renta que te retienen (lo que dice tu talonario) con la que te toca, y te dice cuánto quedaría por descontar o a tu favor en diciembre. Avisa si una quincena no cuadra. La renta del décimo ahora se calcula como en la planilla: la parte de los gastos de representación va con su propia tabla.'],
   ['4.14', '2026-12-21', '«Después de pagar todo» en una quincena futura ya no suma lo libre de las quincenas de en medio como si lo ahorraras: muestra solo lo que te sobra de esa quincena en cada cuenta (lo que entra menos lo que sale). Debajo ves cuánto tendrías si guardaras todo lo libre.'],
   ['4.13', '2026-12-20', 'Compras detectadas: cada movimiento tiene un botón para borrarlo y, si hay varios, «Borrar todos». Siempre puedes deshacer.'],
@@ -3090,6 +3091,24 @@ const MAIL_FMTS = [
       if (dt) { let [d, mo] = [Number(dt[1]), Number(dt[2])]; if (mo > 12 && d <= 12) [d, mo] = [mo, d]; let h = Number(dt[4]); if (dt[6]) { const pm = /p/i.test(dt[6]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; } const iso = `${dt[3]}-${pad(mo)}-${pad(d)}`; if (okDate(iso)) date = iso; time = `${pad(h)}:${dt[5]}`; }
       const brand = {4: 'Visa', 5: 'Mastercard', 2: 'Mastercard', 3: 'Amex'}[card[1]] || 'Tarjeta';
       return {kind: 'compra', bank: 'St. Georges Bank', brand, last4: card[2], merchant: com[1].trim(), amount, cur: !m[1] || /^(USD|US\$|\$|B\/\.)$/i.test(m[1]) ? 'USD' : m[1].toUpperCase(), date, time};
+    },
+  },
+  {
+    // 4.16: aviso de compra con tarjeta de Davivienda (asunto «Davivienda Alertas Panama»). Con tarjeta débito la compra sale
+    // de la cuenta asociada: se registra como débito de esa cuenta (como los ACH), o de la tarjeta si el correo no trae la cuenta.
+    id: 'dav-tarjeta', bank: 'Davivienda', label: 'Davivienda · compras con tarjeta', subj: 'Davivienda Alertas',
+    test: t => /davivienda/i.test(t) && /tarjeta\s+(?:d[eé]bito|cr[eé]dito)\s+terminada en/i.test(t),
+    parse: t => {
+      const card = t.match(/tarjeta\s+(d[eé]bito|cr[eé]dito)\s+terminada en\s*\(?\s*[*xX•·.]*\s*(\d{4})/i), acc = t.match(/cuenta asociada\s*:?\s*[*xX•·.]*\s*(\d{4})/i);
+      const m = t.match(/Monto de la transacci[oó]n\s*:?\s*(USD|US\$|\$|B\/\.)?\s*([\d.,]+\d)/i), mon = t.match(/Moneda\s*:?\s*(USD|US\$|\$|B\/\.|[A-Z]{3})\b/i);
+      const com = t.match(/Nombre del comercio\s*:?\s*(.+?)\s+(?:Monto de la transacci|Moneda\s*:|Fecha y hora|Ciudad y pa)/i), marca = t.match(/Tipo de tarjeta\s*(?:\(marca\))?\s*:?\s*([A-Za-z ]{2,20}?)\s+(?:N[uú]mero de cuenta|Nombre del comercio|Monto)/i);
+      const dt = t.match(/(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{4})\s+(\d{2}):(\d{2})/);
+      if (!card || !m) return {err: 'Es un correo de Davivienda, pero no encontré la tarjeta o el monto.'};
+      const amount = mailAmt(m[2]); if (Number.isNaN(amount)) return {err: 'No pude leer el monto de la compra.'};
+      const iso = dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : '', c = m[1] || (mon && mon[1]) || '', deb = /d[eé]bito/i.test(card[1]);
+      const base = {bank: 'Davivienda', merchant: com ? com[1].trim() : 'Compra Davivienda', amount, cur: !c || /^(USD|US\$|\$|B\/\.)$/i.test(c) ? 'USD' : c.toUpperCase(), date: okDate(iso) ? iso : today(), time: dt ? `${dt[4]}:${dt[5]}` : ''};
+      if (deb) return {kind: 'debito', brand: 'Cuenta', last4: acc ? acc[1] : card[2], ...base};
+      return {kind: 'compra', brand: marca ? titleCase(marca[1]) : 'Tarjeta', last4: card[2], ...base};
     },
   },
   {

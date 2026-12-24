@@ -44,6 +44,24 @@ const MAIL_FMTS = [
     },
   },
   {
+    // 4.16: aviso de compra con tarjeta de Davivienda (asunto «Davivienda Alertas Panama»). Con tarjeta débito la compra sale
+    // de la cuenta asociada: se registra como débito de esa cuenta (como los ACH), o de la tarjeta si el correo no trae la cuenta.
+    id: 'dav-tarjeta', bank: 'Davivienda', label: 'Davivienda · compras con tarjeta', subj: 'Davivienda Alertas',
+    test: t => /davivienda/i.test(t) && /tarjeta\s+(?:d[eé]bito|cr[eé]dito)\s+terminada en/i.test(t),
+    parse: t => {
+      const card = t.match(/tarjeta\s+(d[eé]bito|cr[eé]dito)\s+terminada en\s*\(?\s*[*xX•·.]*\s*(\d{4})/i), acc = t.match(/cuenta asociada\s*:?\s*[*xX•·.]*\s*(\d{4})/i);
+      const m = t.match(/Monto de la transacci[oó]n\s*:?\s*(USD|US\$|\$|B\/\.)?\s*([\d.,]+\d)/i), mon = t.match(/Moneda\s*:?\s*(USD|US\$|\$|B\/\.|[A-Z]{3})\b/i);
+      const com = t.match(/Nombre del comercio\s*:?\s*(.+?)\s+(?:Monto de la transacci|Moneda\s*:|Fecha y hora|Ciudad y pa)/i), marca = t.match(/Tipo de tarjeta\s*(?:\(marca\))?\s*:?\s*([A-Za-z ]{2,20}?)\s+(?:N[uú]mero de cuenta|Nombre del comercio|Monto)/i);
+      const dt = t.match(/(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{4})\s+(\d{2}):(\d{2})/);
+      if (!card || !m) return {err: 'Es un correo de Davivienda, pero no encontré la tarjeta o el monto.'};
+      const amount = mailAmt(m[2]); if (Number.isNaN(amount)) return {err: 'No pude leer el monto de la compra.'};
+      const iso = dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : '', c = m[1] || (mon && mon[1]) || '', deb = /d[eé]bito/i.test(card[1]);
+      const base = {bank: 'Davivienda', merchant: com ? com[1].trim() : 'Compra Davivienda', amount, cur: !c || /^(USD|US\$|\$|B\/\.)$/i.test(c) ? 'USD' : c.toUpperCase(), date: okDate(iso) ? iso : today(), time: dt ? `${dt[4]}:${dt[5]}` : ''};
+      if (deb) return {kind: 'debito', brand: 'Cuenta', last4: acc ? acc[1] : card[2], ...base};
+      return {kind: 'compra', brand: marca ? titleCase(marca[1]) : 'Tarjeta', last4: card[2], ...base};
+    },
+  },
+  {
     id: 'dav-debito', bank: 'Davivienda', label: 'Davivienda · retiros y débitos de cuenta', subj: 'Alertas Davivienda',
     test: t => /davivienda/i.test(t) && /cuenta terminada en/i.test(t),
     parse: t => {
