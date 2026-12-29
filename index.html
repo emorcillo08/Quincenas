@@ -19,7 +19,7 @@
 <!-- quincenas-web: fin -->
 <title>Quincenas</title>
 <meta name="claude:search" content="App de finanzas personales por quincena (pagos del 15 y del 30): ingresos, gastos fijos, cuentas y tarjetas, fechas límite y metas. Calcula los descuentos de ley de un salario en Panamá (Seguro Social, Seguro Educativo, impuesto sobre la renta y gastos de representación) y el décimo tercer mes. Lee los avisos de compra del banco que llegan por correo y los registra al confirmarlos. Permite pagar solo una parte de un gasto y dejar el resto pendiente para otra quincena. Barra azul marino, acentos rojos y tarjetas blancas; en diciembre, gorro navideño en el logo y luces bajo la barra. Parecida a un control de quincenas en Excel o a un presupuesto quincenal.">
-<meta name="quincenas-version" content="4.16">
+<meta name="quincenas-version" content="4.17">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%231f2d5c'/%3E%3Crect x='40' y='48' width='120' height='114' rx='20' fill='%23fff'/%3E%3Cpath d='M45.858 156.142L154.142 53.858A20 20 0 0 1 160 68L160 142A20 20 0 0 1 140 162L60 162A20 20 0 0 1 45.858 156.142Z' fill='%23e03a3e'/%3E%3Cg fill='%23fff' stroke='%231f2d5c' stroke-width='6'%3E%3Crect x='69' y='36' width='14' height='24' rx='7'/%3E%3Crect x='117' y='36' width='14' height='24' rx='7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -460,6 +460,7 @@ tr.warnrow td,tr.warnrow th{color:var(--red)}
 .tag.tcard{background:#eef0f5;color:var(--ink2)}
 .tcn{margin-top:4px}
 .tcb{padding:12px 18px 16px}
+.mx tr.oth small.n{display:inline-block;min-width:20px;margin-left:7px;padding:0 6px;border-radius:10px;background:#e8ebf4;font-size:11px;font-weight:600;line-height:20px;letter-spacing:0;text-align:center}
 .mx tr.tcr td{color:var(--ink3);font-style:italic}
 .mx .tcm{font-weight:500;color:var(--ink3);font-size:11px}
 .cardsug{color:var(--blue)}
@@ -700,7 +701,7 @@ function normCfg(c) {
     plans: arr(c.plans).filter(p => idOk(p?.id)).map(normPlan),
     startKey: key(c.startKey),
     merch: Object.fromEntries(Object.entries(obj(c.merch)).filter(([k, v]) => k && idOk(v) && ids.has(v) && !genericMerch(k))), // sin descripciones genéricas (4.11)
-    ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3, fold: [...new Set(arr(c.ui?.fold).filter(x => x === '?' || idOk(x)))].slice(0, 200), dis: [...new Set(arr(c.ui?.dis).filter(x => typeof x === 'string' && x && x.length <= 120))].slice(-150)},
+    ui: {hideSetup: !!c.ui?.hideSetup, warn: WARN.includes(Number(c.ui?.warn)) ? Number(c.ui.warn) : 3, fold: [...new Set(arr(c.ui?.fold).filter(x => x === '?' || idOk(x)))].slice(0, 200), plan: c.ui?.plan === 'todo' ? 'todo' : '', dis: [...new Set(arr(c.ui?.dis).filter(x => typeof x === 'string' && x && x.length <= 120))].slice(-150)},
   };
 }
 function normQ(q, k, cfg = S.cfg) {
@@ -1326,6 +1327,7 @@ const tabOf = v => v === 'historial' ? 'cuentas' : v;
 /* ---------- versión ---------- */
 // Cada cambio publicado sube la versión: aquí (la más nueva primero) y en <meta name="quincenas-version"> del <head>.
 const RELEASES = [
+  ['4.17', '2026-12-29', 'Plan: «Quincena por quincena» ahora muestra solo lo planificado: tus gastos fijos y los pagos que agregaste y aún no has hecho. Lo demás que ya pagaste va junto en una línea, «Otros gastos pagados», y los totales no cambian. Con el botón «Todo» ves cada pago, como antes.'],
   ['4.16', '2026-12-24', 'Compras con tarjeta de Davivienda: la app ya lee el correo «Davivienda Alertas Panama» que llega cuando pagas con tu tarjeta débito, y registra la compra en la cuenta asociada. Para que lleguen solas, agrega el asunto «Davivienda Alertas» a tu regla de reenvío.'],
   ['4.15', '2026-12-22', 'Control de renta: compara quincena por quincena la renta que te retienen (lo que dice tu talonario) con la que te toca, y te dice cuánto quedaría por descontar o a tu favor en diciembre. Avisa si una quincena no cuadra. La renta del décimo ahora se calcula como en la planilla: la parte de los gastos de representación va con su propia tabla.'],
   ['4.14', '2026-12-21', '«Después de pagar todo» en una quincena futura ya no suma lo libre de las quincenas de en medio como si lo ahorraras: muestra solo lo que te sobra de esa quincena en cada cuenta (lo que entra menos lo que sale). Debajo ves cuánto tendrías si guardaras todo lo libre.'],
@@ -1792,13 +1794,43 @@ function viewPlan() {
     <div class="fig" id="restfig"><svg aria-label="Restante por quincena" role="img"></svg><div class="tip" hidden></div></div>
   </div></section>
   <section class="blk">${lbl('Quincena por quincena', `<div class="qn"><button type="button" class="btn sm" data-a="plan-today">Hoy</button><button type="button" class="ib" data-a="plan-prev" aria-label="Quincenas anteriores">${IC.prev}</button><button type="button" class="ib" data-a="plan-next" aria-label="Quincenas siguientes">${IC.next}</button></div>`)}
-    <div class="card"><p class="keyline"><span><i></i>Pagado</span><span>Montos en dólares. Toca una quincena para abrirla o una categoría para contraerla y ver su subtotal.</span>${mx.cids.length > 1 ? `<button type="button" class="lnk fall" data-a="plan-fold-all">${mx.cids.every(c => S.cfg.ui.fold.includes(c)) ? 'Expandir todas' : 'Contraer todas'}</button>` : ''}</p><div class="scroll mx" data-k="${esc(cols[0])}">${mx.html}</div></div></section>`;
+    <div class="tools"><div class="seg" role="group" aria-label="Qué gastos ver en el plan">${[['', 'Planificado'], ['todo', 'Todo']].map(([v, l]) => `<button type="button" data-a="plan-view" data-v="${v}" aria-pressed="${S.cfg.ui.plan === v}">${l}</button>`).join('')}</div></div>
+    <div class="card"><p class="keyline"><span><i></i>Pagado</span><span>Montos en dólares. Toca una quincena para abrirla o una categoría para contraerla y ver su subtotal.</span>${mx.oth ? '<span>«Otros gastos pagados» junta lo que pagaste fuera de tu plan; el detalle está en «Todo».</span>' : ''}${mx.cids.length > 1 ? `<button type="button" class="lnk fall" data-a="plan-fold-all">${mx.cids.every(c => S.cfg.ui.fold.includes(c)) ? 'Expandir todas' : 'Contraer todas'}</button>` : ''}</p><div class="scroll mx" data-k="${esc(cols[0])}">${mx.html}</div></div></section>`;
+}
+// Vista «Planificado» del Plan (4.17, a pedido de Mundi): solo los gastos fijos y los pagos únicos que aún no se han hecho. Un pago
+// único ya hecho pasa a una sola línea por quincena («Otros gastos pagados»), para que la tabla siga cuadrando con «Total gastos».
+// ¿Este pago viene de un gasto fijo? Sí, si tiene su plantilla, si se llama igual que uno, o si es la copia de uno que se pasó a otra
+// quincena (mvFrom/mvId) o lo que faltó de un pago parcial (pr, pk/pi): esos quedan sin plantilla, así que se sigue el enlace.
+const planKeyOf = (name, card) => norm(name) + (card ? '|t' : '');
+function fromFixed(e, fixed) {
+  const seen = new Set();
+  for (let x = e; x && !seen.has(x);) {
+    if (x.tpl || fixed.has(planKeyOf(x.name, onCard(x)))) return true;
+    seen.add(x);
+    const [k, id] = x.mvFrom ? [x.mvFrom, x.mvId] : x.pr ? [x.pk, x.pi] : [];
+    x = k ? S.qs[k]?.exp.find(y => y.id === id) : null;
+  }
+  return false;
 }
 function matrix(cols, cur) {
   const qs = cols.map(k => hasData(k) ? getQ(k) : null), rows = new Map(), inc = new Map();
   // sk: {lab, tip} para pagos que no cuentan en esa quincena ("no se paga" o "pasó al …").
-  const put = (map, name, extra, k, v, done, sk) => { const key = norm(name) + (extra.card ? '|t' : ''); let r = map.get(key); if (!r) { r = {name, ...extra, cells: {}}; map.set(key, r); } const c = r.cells[k] ??= {v: 0, done: true, n: 0, sk: null}; if (sk) { c.sk ||= sk; return; } c.n++; c.v = r2(c.v + v); c.done = c.done && done; };
-  qs.forEach(q => { if (!q) return; q.exp.forEach(e => put(rows, e.name, {cat: e.cat, card: !e.skip && onCard(e)}, q.key, e.amount, e.done, !e.skip ? null : e.mv ? {lab: 'pasó al ' + qLabel(e.mv), tip: 'Se pasó a ' + qWord(e.mv)} : {lab: 'no se paga', tip: e.why || 'No se paga'})); q.inc.forEach(i => put(inc, incTitle(i), {}, q.key, i.amount, i.done)); });
+  const put = (map, name, extra, k, v, done, sk) => { const key = planKeyOf(name, extra.card); let r = map.get(key); if (!r) { r = {name, ...extra, cells: {}}; map.set(key, r); } const c = r.cells[k] ??= {v: 0, done: true, n: 0, sk: null}; if (sk) { c.sk ||= sk; return; } c.n++; c.v = r2(c.v + v); c.done = c.done && done; };
+  const putE = (e, k) => put(rows, e.name, {cat: e.cat, card: !e.skip && onCard(e)}, k, e.amount, e.done, !e.skip ? null : e.mv ? {lab: 'pasó al ' + qLabel(e.mv), tip: 'Se pasó a ' + qWord(e.mv)} : {lab: 'no se paga', tip: e.why || 'No se paga'});
+  // En «Planificado», oth junta los pagos únicos ya hechos; los hechos con tarjeta van aparte porque no suman en «Total gastos».
+  const todo = S.cfg.ui.plan === 'todo', fixed = todo ? null : new Set(allExp().map(t => planKeyOf(t.name, tplOnCard(t)))), oth = new Map(), off = [];
+  qs.forEach(q => {
+    if (!q) return;
+    q.exp.forEach(e => {
+      if (todo || fromFixed(e, fixed)) return putE(e, q.key);
+      if (e.skip) return off.push([e, q.key]);
+      if (!e.done) return putE(e, q.key);
+      const card = onCard(e); put(oth, card ? 'Otras compras con tarjeta' : 'Otros gastos pagados', {card}, q.key, e.amount, true);
+    });
+    q.inc.forEach(i => put(inc, incTitle(i), {}, q.key, i.amount, i.done));
+  });
+  // Un pago único que se pasó a otra quincena (o que no se paga) solo se anota si su fila sigue en el plan.
+  for (const [e, k] of off) if (rows.has(planKeyOf(e.name))) putE(e, k);
   const cell = (r, k) => { const c = r.cells[k]; return !c ? '<td></td>' : !c.n ? `<td class="sk" title="${esc(c.sk.tip)}">${esc(c.sk.lab)}</td>` : `<td class="${c.done ? 'pd' : ''}">${NF.format(c.v)}</td>`; };
   const order = S.cfg.cats.map(c => c.id), all = [...rows.values()];
   let body = '';
@@ -1814,9 +1846,14 @@ function matrix(cols, cur) {
     body += shut ? `<tr class="cat shut"><th>${btn}</th>${cols.map(k => subCell(rs, k)).join('')}</tr>`
       : `<tr class="cat"><th colspan="${cols.length + 1}">${btn}</th></tr>` + rs.map(r => `<tr${r.card ? ' class="tcr"' : ''}><th>${esc(r.name)}${r.card ? ' <small class="tcm" title="Con tarjeta: no suma en Total gastos (lo cubre el abono a la tarjeta)">con tarjeta</small>' : ''}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('');
   }
+  for (const r of [...oth.values()].sort((a, b) => a.card - b.card)) {
+    const n = sum(Object.values(r.cells), c => c.n);
+    body += r.card ? `<tr class="tcr"><th>${esc(r.name)} <small class="tcm" title="No suman en Total gastos (las cubre el abono a la tarjeta)">no suman</small></th>${cols.map(k => cell(r, k)).join('')}</tr>`
+      : `<tr class="cat shut oth"><th>${esc(r.name)}<small class="n" aria-label="${esc(plural(n, 'pago', 'pagos'))}">${n}</small></th>${cols.map(k => cell(r, k)).join('')}</tr>`;
+  }
   const st = qs.map(q => q ? qStats(q) : null), b = balances(), known = liveAccs().filter(a => a.open !== null && !isCard(a));
   const sal = known.length ? cols.map(k => k >= cur ? (p => sum(known, a => p[a.id]?.end || 0))(projectTo(k, b)) : null) : null;
-  return {cids, html: `<table><thead><tr><th>Gasto</th>${cols.map(k => `<th class="${k === cur ? 'cur' : ''}"><button type="button" class="cellbtn" data-a="qgo" data-k="${esc(k)}">${esc(qLabel(k))}${qp(k).y !== new Date().getFullYear() ? ' ' + qp(k).y : ''}</button></th>`).join('')}</tr></thead>
+  return {cids, oth: oth.size > 0, html: `<table><thead><tr><th>Gasto</th>${cols.map(k => `<th class="${k === cur ? 'cur' : ''}"><button type="button" class="cellbtn" data-a="qgo" data-k="${esc(k)}">${esc(qLabel(k))}${qp(k).y !== new Date().getFullYear() ? ' ' + qp(k).y : ''}</button></th>`).join('')}</tr></thead>
   <tbody>${body || `<tr><td colspan="${cols.length + 1}" class="empty">Sin gastos en estas quincenas.</td></tr>`}</tbody>
   <tfoot><tr class="tot"><th>Total gastos</th>${st.map(s => `<td>${s ? NF.format(s.gas) : ''}</td>`).join('')}</tr>
   ${[...inc.values()].map(r => `<tr><th>${esc(r.name)}</th>${cols.map(k => cell(r, k)).join('')}</tr>`).join('')}
@@ -3417,6 +3454,7 @@ const ACT = {
   'meta-new': () => metaEditor(null), 'meta-edit': d => metaEditor(d.id), 'meta-tog': d => metaToggle(d.id), 'meta-up': d => metaMove(d.id, -1), 'meta-down': d => metaMove(d.id, 1), 'meta-flt': d => { S.mf = d.v || ''; render(); }, 'meta-alldone': () => { S.showDone = true; render(); },
   'avisos-cfg': () => { closeSheet(); go('ajustes'); setTimeout(() => $('#avisos')?.scrollIntoView({block: 'start'}), 60); },
   'noti-on': () => notiOn(), 'noti-manage': () => { S.desktop?.permissions?.manage?.().then(notiInit).then(render).catch(() => {}); }, ics: () => exportIcs(),
+  'plan-view': d => { S.cfg.ui.plan = d.v === 'todo' ? 'todo' : ''; persistCfg(); render(); },
   'plan-fold': d => { const f = S.cfg.ui.fold, i = f.indexOf(d.c); if (i < 0) f.push(d.c); else f.splice(i, 1); persistCfg(); render(); },
   'plan-fold-all': () => { const cs = S.planCids || [], f = S.cfg.ui.fold, all = cs.length && cs.every(c => f.includes(c)); S.cfg.ui.fold = all ? f.filter(c => !cs.includes(c)) : [...new Set([...f, ...cs])]; persistCfg(); render(); },
   'plan-prev': () => { const p = qAdd(planStart(), -2); S.planStart = S.cfg.startKey && p < S.cfg.startKey ? S.cfg.startKey : p; render(); }, 'plan-next': () => { S.planStart = qAdd(planStart(), 2); render(); }, 'plan-today': () => { S.planStart = null; render(); },
